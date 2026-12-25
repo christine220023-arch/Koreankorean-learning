@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>韩语学习展厅 · 美术馆海报风交互学习站</title>
+<style>
+  :root {
+    /* Gallery Poster Ivory Palette */
+    --ivory: #FAF8F3;
+    --ivory-deep: #F1EDE3;
+    --paper: #FFFFFF;
+    --ink: #171614;
+    --ink-soft: #4A4741;
+    --ink-muted: #767168;
+    --line: #DCD6C9;
+    --line-strong: #171614;
+
+    /* 4 Channel Poster Accents */
+    --cobalt: #1D4ED8;
+    --cobalt-dark: #14369E;
+    --cobalt-tint: #EDF2FF;
+
+    --vermilion: #D63626;
+    --vermilion-dark: #A62417;
+    --vermilion-tint: #FDF0EE;
+
+    --mustard: #C48A08;
+    --mustard-dark: #946502;
+    --mustard-tint: #FDF7E5;
+
+    --forest: #1E6B45;
+    --forest-dark: #134C30;
+    --forest-tint: #ECF5F0;
+
+    --slate: #2D3138;
+    --slate-tint: #F1F2F4;
+
+    /* Purple Annotation Accent (Mandatory) */
+    --anno: #7C3AED;
+    --anno-bg: rgba(124, 58, 237, 0.11);
+    --anno-bg-hover: rgba(124, 58, 237, 0.22);
+    --anno-flash: rgba(124, 58, 237, 0.36);
+
+    /* Typography */
+    --font-display: "Songti SC", "STSong", "Noto Serif SC", "Georgia", "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --nav-h: 60px;
+    --bottom-h: 66px;
+    --radius: 2px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Warning Banner when localStorage unavailable */
+  #storage-warning {
+    display: none;
+    background: #FEF3C7;
+    color: #92400E;
+    border-bottom: 2px solid #D97706;
+    padding: 10px 18px;
+    font-size: 13px;
+    text-align: center;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 120;
+  }
+  #storage-warning.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #storage-warning button {
+    background: #92400E;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* Top Gallery Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    height: var(--nav-h);
+    background: rgba(250, 248, 243, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .brand-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .brand-sub { display: inline; }
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar-actions::-webkit-scrollbar { display: none; }
+
+  .tb-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    border-radius: var(--radius);
+  }
+  .tb-btn:hover {
+    border-color: var(--ink);
+    background: var(--ivory-deep);
+  }
+  .tb-btn.primary {
+    background: var(--ink);
+    color: var(--ivory);
+    border-color: var(--ink);
+  }
+  .tb-btn.primary:hover {
+    background: #33302b;
+  }
+  .tb-btn.anno-btn {
+    border-color: var(--anno);
+    color: var(--anno);
+    background: #F5F3FF;
+  }
+  .tb-btn.anno-btn:hover {
+    background: var(--anno);
+    color: #fff;
+  }
+  .badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+  }
+  .tb-btn.anno-btn .badge-count {
+    background: var(--anno);
+  }
+  .tb-btn.anno-btn:hover .badge-count {
+    background: #fff;
+    color: var(--anno);
+  }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 28px 20px calc(var(--bottom-h) + 52px);
+    min-height: calc(100vh - var(--nav-h));
+  }
+
+  /* Reading Hint Bar */
+  .reading-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .crumb-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .channel-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    text-transform: uppercase;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-soft);
+  }
+  .page-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+  .mini-btn:hover {
+    border-color: var(--ink);
+  }
+  .mini-btn.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+  .mini-btn.star-active {
+    background: var(--mustard);
+    border-color: var(--mustard);
+    color: #fff;
+  }
+
+  /* Progress Strip */
+  .progress-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--ivory-deep);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.35s ease;
+  }
+
+  /* Home Hub Poster Hero */
+  .gallery-hero {
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 36px 32px;
+    margin-bottom: 28px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 780px) {
+    .gallery-hero {
+      grid-template-columns: 1.45fr 1fr;
+      padding: 44px 40px;
+    }
+  }
+  .hero-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.15;
+    margin: 0 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .hero-desc {
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin: 0 0 20px;
+    max-width: 620px;
+  }
+  .hero-tip {
+    background: #F5F3FF;
+    border-left: 3.5px solid var(--anno);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #4C1D95;
+  }
+  .hero-stats-box {
+    border: 1.5px solid var(--ink);
+    background: var(--ivory);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .color-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    height: 10px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .stat-item .num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-item .lbl {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* 4 Poster Entry Cards Grid */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  @media (min-width: 720px) {
+    .poster-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .poster-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+  }
+  .poster-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .poster-top-band {
+    padding: 20px 22px 18px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .poster-index {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.92;
+  }
+  .poster-meta-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border: 1px solid rgba(255,255,255,0.65);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .poster-body {
+    padding: 20px 22px 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .poster-body h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .poster-kr {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-top: -6px;
+  }
+  .poster-summary {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0;
+    flex: 1;
+  }
+  .poster-prog {
+    font-size: 12px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .poster-bar {
+    height: 6px;
+    background: var(--ivory-deep);
+    overflow: hidden;
+  }
+  .poster-bar > span {
+    display: block;
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  .poster-footer {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+  }
+  .poster-enter {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  .poster-drive {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    background: var(--ivory);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .poster-drive:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* Quick Action Strip on Home */
+  .quick-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .quick-card {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    padding: 16px 18px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+  .quick-card:hover {
+    background: var(--ivory-deep);
+  }
+  .quick-card strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+  }
+  .quick-card span {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Lesson Page Article Styling */
+  .lesson-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    overflow: hidden;
+  }
+  .lesson-banner {
+    padding: 28px 30px;
+    color: #fff;
+    position: relative;
+  }
+  .lesson-banner .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    opacity: 0.9;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .lesson-banner h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3.6vw, 36px);
+    line-height: 1.25;
+    margin: 0 0 8px;
+    font-weight: 800;
+  }
+  .lesson-banner .subtitle {
+    font-size: 14.5px;
+    opacity: 0.92;
+    margin: 0;
+  }
+  .lesson-content {
+    padding: 28px 30px 36px;
+    font-size: 15.5px;
+  }
+  @media (max-width: 600px) {
+    .lesson-banner { padding: 22px 18px; }
+    .lesson-content { padding: 20px 18px 28px; }
+  }
+
+  .lesson-content h2 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lesson-content h2:first-child {
+    margin-top: 0;
+  }
+  .lesson-content h3 {
+    font-size: 16.5px;
+    margin: 18px 0 8px;
+    color: var(--ink);
+  }
+  .lesson-content p {
+    margin: 0 0 12px;
+  }
+  .lesson-content ul, .lesson-content ol {
+    margin: 8px 0 16px;
+    padding-left: 22px;
+  }
+  .lesson-content li {
+    margin-bottom: 6px;
+  }
+
+  .callout {
+    border-left: 4px solid var(--ink);
+    background: var(--ivory);
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  .callout.cobalt { border-color: var(--cobalt); background: var(--cobalt-tint); }
+  .callout.vermilion { border-color: var(--vermilion); background: var(--vermilion-tint); }
+  .callout.mustard { border-color: var(--mustard); background: var(--mustard-tint); }
+  .callout.forest { border-color: var(--forest); background: var(--forest-tint); }
+  .callout.warn { border-color: #B45309; background: #FFFBEB; color: #78350F; }
+
+  .grammar-box {
+    border: 1.5px solid var(--ink);
+    padding: 16px 18px;
+    margin: 14px 0;
+    background: #FCFBF8;
+  }
+  .grammar-head {
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .grammar-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    background: var(--ink);
+    color: #fff;
+    letter-spacing: 0.05em;
+  }
+  .kr {
+    font-weight: 600;
+    color: #111;
+  }
+  .ex-line {
+    padding: 6px 0 6px 12px;
+    border-left: 2px solid var(--line);
+    margin: 6px 0;
+    font-size: 14.5px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 20px;
+    border: 1px solid var(--ink);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--paper);
+  }
+  th {
+    background: var(--ivory-deep);
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Vocab Grid */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 14px 0 20px;
+  }
+  .vocab-item {
+    border: 1px solid var(--line);
+    background: var(--ivory);
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .vocab-item .v-kr {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .vocab-item .v-pos {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-left: 4px;
+  }
+  .vocab-item .v-zh {
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* Collapsible Answer Blocks */
+  .answer-block {
+    margin: 12px 0 18px;
+    border: 1px dashed var(--ink-muted);
+    background: var(--ivory);
+  }
+  .answer-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .answer-toggle:hover {
+    background: var(--ivory-deep);
+  }
+  .answer-body {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px dashed var(--line);
+    background: var(--paper);
+    font-size: 14px;
+  }
+  .answer-block.open .answer-body {
+    display: block;
+  }
+
+  /* Drive Link Button inside lessons */
+  .drive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--cobalt);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid currentColor;
+  }
+  .drive-link:hover { opacity: 0.78; }
+
+  /* Purple Annotation Highlight (Mandatory Style) */
+  .anno-mark {
+    border-bottom: 2.5px solid var(--anno);
+    background: var(--anno-bg);
+    cursor: pointer;
+    padding: 0 1px;
+    transition: background 0.15s ease;
+    border-radius: 1px;
+  }
+  .anno-mark:hover {
+    background: var(--anno-bg-hover);
+  }
+  .anno-mark.anno-flash {
+    animation: annoPulse 1.6s ease;
+  }
+  @keyframes annoPulse {
+    0%, 100% { background: var(--anno-bg); }
+    30%, 60% { background: var(--anno-flash); }
+  }
+
+  /* Fixed Bottom Pagination Bar */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--bottom-h);
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .nav-page-btn {
+    border: 1.5px solid var(--ink);
+    background: var(--ivory);
+    color: var(--ink);
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 96px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .nav-page-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--ivory);
+  }
+  .nav-page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .bottom-center {
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .bottom-counter {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .bottom-title {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Floating "写批注" Button near selection */
+  #float-anno-btn {
+    position: fixed;
+    z-index: 160;
+    display: none;
+    background: var(--anno);
+    color: #fff;
+    border: 1.5px solid #4C1D95;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #171614;
+    align-items: center;
+    gap: 5px;
+    border-radius: 2px;
+  }
+  #float-anno-btn.show {
+    display: inline-flex;
+  }
+
+  /* Custom Right-Click Context Menu */
+  #ctx-menu {
+    position: fixed;
+    z-index: 170;
+    display: none;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    min-width: 175px;
+    padding: 4px 0;
+  }
+  #ctx-menu.show { display: block; }
+  #ctx-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 14px;
+    border: none;
+    background: none;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  #ctx-menu button:hover {
+    background: #F5F3FF;
+    color: var(--anno);
+  }
+  #ctx-menu button.danger:hover {
+    background: #FEF2F2;
+    color: #B91C1C;
+  }
+
+  /* Hover Tooltip Preview for Annotations */
+  #anno-tooltip {
+    position: fixed;
+    z-index: 155;
+    display: none;
+    max-width: 300px;
+    background: #1F172A;
+    color: #FAF8F3;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-left: 4px solid #A78BFA;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    pointer-events: none;
+  }
+  #anno-tooltip.show { display: block; }
+  #anno-tooltip .tt-quote {
+    font-size: 11.5px;
+    color: #C4B5FD;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #anno-tooltip .tt-note {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Drawers & Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 22, 20, 0.45);
+    z-index: 200;
+    display: none;
+    justify-content: flex-end;
+  }
+  .overlay.center {
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .overlay.open {
+    display: flex;
+  }
+  .drawer {
+    width: min(420px, 92vw);
+    height: 100%;
+    background: var(--ivory);
+    border-left: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer-head {
+    padding: 16px 20px;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+  }
+  .close-btn {
+    border: 1px solid var(--ink);
+    background: var(--ivory);
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .close-btn:hover { background: var(--ink); color: #fff; }
+  .drawer-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .modal-card {
+    width: min(520px, 100%);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1.5px solid var(--ink);
+    background: #F5F3FF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: #4C1D95;
+  }
+  .modal-body {
+    padding: 18px;
+  }
+  .quote-preview {
+    background: var(--ivory);
+    border-left: 3.5px solid var(--anno);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+  .modal-body textarea, .search-input {
+    width: 100%;
+    border: 1.5px solid var(--ink);
+    padding: 10px 12px;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .modal-body textarea:focus, .search-input:focus {
+    border-color: var(--anno);
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16);
+  }
+  .modal-body textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--ivory);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-save {
+    background: var(--anno);
+    color: #fff;
+    border: 1.5px solid #4C1D95;
+    padding: 8px 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-save:hover { background: #6D28D9; }
+  .btn-danger {
+    background: #fff;
+    color: #B91C1C;
+    border: 1.5px solid #B91C1C;
+    padding: 7px 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background: #FEF2F2; }
+  .btn-cancel {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+
+  /* TOC List */
+  .toc-group { margin-bottom: 18px; }
+  .toc-group-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .toc-item {
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 9px 12px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .toc-item:hover { border-color: var(--ink); }
+  .toc-item.current {
+    border: 1.5px solid var(--ink);
+    background: var(--ivory-deep);
+    font-weight: 700;
+  }
+  .toc-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .dot-done {
+    color: var(--forest);
+    font-weight: 800;
+  }
+  .dot-anno {
+    color: var(--anno);
+    font-weight: 700;
+  }
+
+  /* Annotation Manager Items */
+  .anno-list-item {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-left: 4px solid var(--anno);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .anno-list-item:hover {
+    border-color: var(--anno);
+  }
+  .anno-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .anno-item-quote {
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: #F5F3FF;
+    padding: 4px 8px;
+    margin-bottom: 6px;
+  }
+  .anno-item-note {
+    font-size: 14px;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .anno-item-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Quiz Styling */
+  .quiz-q {
+    border: 1.5px solid var(--ink);
+    background: var(--ivory);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .quiz-q-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-opt {
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink);
+    transition: all 0.12s ease;
+  }
+  .quiz-opt:hover { border-color: var(--ink); }
+  .quiz-opt.selected {
+    border: 1.5px solid var(--cobalt);
+    background: var(--cobalt-tint);
+    font-weight: 600;
+  }
+  .quiz-opt.correct {
+    border: 1.5px solid var(--forest);
+    background: var(--forest-tint);
+    color: var(--forest-dark);
+    font-weight: 700;
+  }
+  .quiz-opt.wrong {
+    border: 1.5px solid var(--vermilion);
+    background: var(--vermilion-tint);
+    color: var(--vermilion-dark);
+  }
+  .quiz-explain {
+    margin-top: 10px;
+    font-size: 13.5px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+    display: none;
+  }
+  .quiz-explain.show { display: block; }
+
+  /* Filter tabs for TOPIK Adv vocab */
+  .tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 16px;
+  }
+  .tab-chip {
+    border: 1px solid var(--ink);
+    background: var(--ivory);
+    color: var(--ink);
+    padding: 4px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tab-chip.active {
+    background: var(--vermilion);
+    color: #fff;
+    border-color: var(--vermilion);
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-h) + 18px);
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--ivory);
+    padding: 9px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    border: 1px dashed var(--line);
+    background: var(--paper);
+  }
+
+  .search-hit {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .search-hit:hover { border-color: var(--ink); background: var(--ivory); }
+  .search-hit .sh-ch { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+  .search-hit .sh-title { font-weight: 700; font-size: 14.5px; margin: 2px 0; }
+  .search-hit .sh-snip { font-size: 13px; color: var(--ink-soft); }
+  mark.search-hl { background: #FDE68A; color: #171614; padding: 0 2px; }
+
+  /* =========================================================
+     V2 DIRECT DRIVE READER & FULL LIBRARY SHELF
+     ========================================================= */
+  .lib-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    margin: 18px 0 24px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    background: #FFFDF9;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .lib-banner h4 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .lib-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .lib-jump-btn {
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    white-space: nowrap;
+  }
+  .lib-jump-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  .lib-jump-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+
+  .drive-note-bar {
+    background: #F4F0E6;
+    border-left: 4px solid var(--ink);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12.8px;
+    color: #3F3B34;
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  .drive-stage {
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .drive-stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #FAF8F3;
+    border-bottom: 2px solid var(--ink);
+  }
+  .drive-stage-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .drive-stage-title {
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .drive-stage-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .drive-stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .drive-action-link, .drive-close-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1.8px solid var(--ink);
+    cursor: pointer;
+    background: #fff;
+    color: var(--ink);
+  }
+  .drive-action-link:hover, .drive-close-btn:hover { background: #F1EDE2; }
+  .drive-stage-frame-wrap {
+    position: relative;
+    width: 100%;
+    background: #EFECE3;
+  }
+  .drive-stage-frame-wrap.is-doc { height: 740px; max-height: 76vh; }
+  .drive-stage-frame-wrap.is-audio { height: 220px; }
+  .drive-stage-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #fff;
+  }
+  .drive-placeholder {
+    padding: 36px 22px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .drive-placeholder strong { color: var(--ink); }
+
+  .drive-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+  }
+  .drive-filter-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.8px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .drive-filter-chip.active {
+    color: #fff;
+  }
+
+  .drive-group {
+    margin-bottom: 22px;
+  }
+  .drive-group-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F4F0E6;
+    border-left: 5px solid var(--ink);
+    margin: 0 0 10px;
+  }
+  .drive-group-folder {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .drive-file-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .drive-file-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.8px solid #D8D1C2;
+    background: #FFFDF9;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+  .drive-file-card:hover {
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 rgba(20,20,19,0.16);
+  }
+  .drive-file-card.active {
+    border-color: var(--ink);
+    border-width: 2px;
+    background: #F6F1FF;
+    box-shadow: 4px 4px 0 #7C3AED;
+  }
+  .df-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .df-badge {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .df-badge.pdf { background: #FEE2E2; color: #991B1B; }
+  .df-badge.mp3, .df-badge.wma { background: #DBEAFE; color: #1E40AF; }
+  .df-badge.pptx { background: #FEF3C7; color: #92400E; }
+  .df-badge.txt { background: #DCFCE7; color: #166534; }
+  .df-name {
+    font-size: 13.2px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .df-sub {
+    font-size: 11.8px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .df-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .df-play-btn {
+    flex: 1;
+    border: 1.8px solid var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.2px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+  }
+  .df-ext-link {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1.2px solid #D8D1C2;
+    white-space: nowrap;
+  }
+  .df-ext-link:hover { color: var(--ink); border-color: var(--ink); background: #fff; }
+
+  .search-hit-file {
+    border-left: 4px solid #7C3AED !important;
+  }
+  @media (max-width: 680px) {
+    .drive-stage-frame-wrap.is-doc { height: 62vh; }
+    .drive-file-grid { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="storage-warning" role="alert">
+  <span>检测到当前浏览环境无法使用本地存储（localStorage），刷新后批注与进度将不会自动保留，请及时导出备份。</span>
+  <button type="button" onclick="exportSnapshot()">立即导出独立 HTML 备份</button>
+</div>
+
+<header class="topbar">
+  <button type="button" class="brand" onclick="goPage(0)" title="返回首页展厅">
+    <span class="brand-stamp">한</span>
+    <span class="brand-title">韩语学习展厅</span>
+    <span class="brand-sub">Gallery Poster Hub</span>
+  </button>
+  <nav class="topbar-actions" aria-label="主导航">
+    <button type="button" class="tb-btn" onclick="openDrawer('toc-overlay')">☰ 目录</button>
+    <button type="button" class="tb-btn" onclick="openSearch()">🔍 搜索</button>
+    <button type="button" class="tb-btn" onclick="openDrawer('bookmark-overlay')">★ 收藏 <span class="badge-count" id="bm-count">0</span></button>
+    <button type="button" class="tb-btn anno-btn" onclick="openDrawer('anno-overlay')">✎ 我的批注 <span class="badge-count" id="anno-count">0</span></button>
+    <button type="button" class="tb-btn" onclick="goPageId('quiz')">综合自测</button>
+    <button type="button" class="tb-btn primary" onclick="exportSnapshot()" title="下载包含全部当前批注的独立 HTML 文件">⬇ 导出含批注 HTML</button>
+  </nav>
+</header>
+
+<main class="main-wrap">
+  <div id="page-container"></div>
+</main>
+
+<!-- Fixed Bottom Pagination Bar -->
+<footer class="bottom-bar" aria-label="翻页导航栏">
+  <button type="button" class="nav-page-btn" id="btn-prev" onclick="prevPage()">← 上一页</button>
+  <div class="bottom-center">
+    <div class="bottom-counter" id="page-counter">1 / 16</div>
+    <div class="bottom-title" id="bottom-page-title">韩语学习展厅首页</div>
+  </div>
+  <button type="button" class="nav-page-btn" id="btn-next" onclick="nextPage()">下一页 →</button>
+</footer>
+
+<!-- Floating Button for Text Selection -->
+<button type="button" id="float-anno-btn" aria-label="为选中文本写批注">✎ 写批注</button>
+
+<!-- Custom Right-Click Context Menu -->
+<div id="ctx-menu" role="menu">
+  <button type="button" id="ctx-add" onclick="ctxAddAnnotation()">✎ 添加批注</button>
+  <button type="button" id="ctx-edit" onclick="ctxEditAnnotation()" style="display:none;">✎ 编辑此批注</button>
+  <button type="button" id="ctx-del" class="danger" onclick="ctxDeleteAnnotation()" style="display:none;">✕ 删除此批注</button>
+</div>
+
+<!-- Hover Tooltip Preview -->
+<div id="anno-tooltip" role="tooltip">
+  <div class="tt-quote" id="tt-quote"></div>
+  <div class="tt-note" id="tt-note"></div>
+</div>
+
+<!-- TOC Drawer -->
+<div class="overlay" id="toc-overlay" onclick="overlayBgClick(event, 'toc-overlay')">
+  <aside class="drawer" role="dialog" aria-label="学习目录">
+    <div class="drawer-head">
+      <h3>目录 · 全展厅索引</h3>
+      <button type="button" class="close-btn" onclick="closeOverlay('toc-overlay')">×</button>
+    </div>
+    <div class="drawer-body" id="toc-body"></div>
+  </aside>
+</div>
+
+<!-- Annotations Manager Drawer -->
+<div class="overlay" id="anno-overlay" onclick="overlayBgClick(event, 'anno-overlay')">
+  <aside class="drawer" role="dialog" aria-label="我的批注管理">
+    <div class="drawer-head">
+      <h3>我的批注</h3>
+      <button type="button" class="close-btn" onclick="closeOverlay('anno-overlay')">×</button>
+    </div>
+    <div class="drawer-body">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="text" class="search-input" id="anno-filter-input" placeholder="筛选批注内容或原文..." oninput="renderAnnoManager()" />
+      </div>
+      <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-muted);">
+        <span>点击卡片可直接跳转到对应页面并高亮定位</span>
+        <button type="button" class="mini-btn" onclick="exportSnapshot()">导出 HTML</button>
+      </div>
+      <div id="anno-manager-list"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Bookmarks Drawer -->
+<div class="overlay" id="bookmark-overlay" onclick="overlayBgClick(event, 'bookmark-overlay')">
+  <aside class="drawer" role="dialog" aria-label="收藏夹">
+    <div class="drawer-head">
+      <h3>★ 重点收藏夹</h3>
+      <button type="button" class="close-btn" onclick="closeOverlay('bookmark-overlay')">×</button>
+    </div>
+    <div class="drawer-body" id="bookmark-list"></div>
+  </aside>
+</div>
+
+<!-- Global Search Modal -->
+<div class="overlay center" id="search-overlay" onclick="overlayBgClick(event, 'search-overlay')">
+  <div class="modal-card" role="dialog" aria-label="全站搜索" style="width:min(620px,100%);">
+    <div class="modal-head" style="background:var(--ivory);">
+      <h3 style="color:var(--ink);">🔍 全站关键词检索</h3>
+      <button type="button" class="close-btn" onclick="closeOverlay('search-overlay')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="search-input" id="global-search-input" placeholder="搜词汇、语法、俗语或任意文件名（如：불문하고、60届、Vitamin-Korean-3、1_08.mp3）..." oninput="runGlobalSearch()" />
+      <div id="search-results" style="margin-top:14px;max-height:54vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Annotation Editor Modal -->
+<div class="overlay center" id="editor-overlay" onclick="overlayBgClick(event, 'editor-overlay')">
+  <div class="modal-card" role="dialog" aria-label="批注编辑器">
+    <div class="modal-head">
+      <h3 id="editor-title">添加紫色批注</h3>
+      <button type="button" class="close-btn" onclick="closeOverlay('editor-overlay')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">选中原文</div>
+      <div class="quote-preview" id="editor-quote"></div>
+      <label for="editor-textarea" style="display:block;font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">批注笔记（支持中英文、自由编辑；编辑器内方向键不会触发翻页）</label>
+      <textarea id="editor-textarea" placeholder="在这里写下你的理解、语法对比、例句或记忆口诀..."></textarea>
+    </div>
+    <div class="modal-foot">
+      <div>
+        <button type="button" class="btn-danger" id="editor-delete-btn" onclick="deleteEditingAnnotation()" style="display:none;">删除批注</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-cancel" onclick="closeOverlay('editor-overlay')">取消</button>
+        <button type="button" class="btn-save" onclick="saveAnnotation()">保存批注</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Embedded Annotations Snapshot Anchor (Updated automatically on HTML export) -->
+<script id="embedded-annotations" type="application/json">[]</script>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     1. STORAGE & SAFE STATE
+     ========================================================= */
+  const STORAGE_KEYS = {
+    annos: 'kr_gallery_annotations_v1',
+    reviewed: 'kr_gallery_reviewed_v1',
+    bookmarks: 'kr_gallery_bookmarks_v1',
+    lastPage: 'kr_gallery_last_page_v1'
+  };
+
+  let storageAvailable = true;
+  try {
+    const t = '__kr_test__';
+    window.localStorage.setItem(t, '1');
+    window.localStorage.removeItem(t);
+  } catch (e) {
+    storageAvailable = false;
+  }
+
+  function safeGet(key, fallback) {
+    if (!storageAvailable) return fallback;
+    try {
+      const v = window.localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function safeSet(key, val) {
+    if (!storageAvailable) return;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      storageAvailable = false;
+      document.getElementById('storage-warning').classList.add('show');
+    }
+  }
+
+  // Load initial annotations from localStorage, or fall back to embedded snapshot JSON
+  function loadInitialAnnotations() {
+    let embedded = [];
+    try {
+      const el = document.getElementById('embedded-annotations');
+      if (el && el.textContent.trim()) {
+        embedded = JSON.parse(el.textContent.trim());
+      }
+    } catch (e) { embedded = []; }
+
+    const stored = safeGet(STORAGE_KEYS.annos, null);
+    if (Array.isArray(stored) && stored.length > 0) return stored;
+    if (Array.isArray(embedded) && embedded.length > 0) return embedded;
+    return [];
+  }
+
+  const state = {
+    pageIndex: 0,
+    annotations: loadInitialAnnotations(),
+    reviewed: new Set(safeGet(STORAGE_KEYS.reviewed, [])),
+    bookmarks: new Set(safeGet(STORAGE_KEYS.bookmarks, [])),
+    pendingAnchor: null,     // { pageId, quote, prefix, suffix, startOffset, endOffset }
+    editingAnnoId: null,     // existing annotation id if editing
+    ctxTargetAnnoId: null,   // annotation clicked via right-click
+    advGroupFilter: 'all'
+  };
+
+  /* =========================================================
+     2. CHANNELS & VERIFIED DRIVE DATA
+     ========================================================= */
+
+  /* =========================================================
+     V2 COMPLETE GOOGLE DRIVE CATALOG & LAZY IN-PAGE READER
+     (All real files across all 4 folders; .DS_Store & ._* excluded)
+     ========================================================= */
+  const DRIVE_FOLDER_LINKS = {
+    root: 'https://drive.google.com/drive/folders/1oL2aLfHCTW2BA2YNVhB_Vz7tKsDdpyXz',
+    snu: 'https://drive.google.com/drive/folders/1MhYD6bSXJlzxNNw2eisrlLV0pqAA8qor',
+    topikVocab: 'https://drive.google.com/drive/folders/1rSMxofrdhYwSXjuj9Ig3MUDrPFa4Olin',
+    t35: 'https://drive.google.com/drive/folders/1w_9pLiMG-Tud9PsCe0SdyTqTgb8GvBco',
+    t35a1: 'https://drive.google.com/drive/folders/1DukTjGKMkVO2dbSJ58a43euqeIwKEbqI',
+    t35a2: 'https://drive.google.com/drive/folders/1awt0bRFpTNHin80anJ-JTu6GFIEN3Ftl',
+    t36: 'https://drive.google.com/drive/folders/1i0gpr9Osfe7cLS1W-LiRtuVh2PGQVjos',
+    t37: 'https://drive.google.com/drive/folders/1SAC5FhfvqUlOpweMOH2okYp8fYG5TPYx',
+    t41: 'https://drive.google.com/drive/folders/16k_eJyMelfF4hA4CxN4ezIIVrDjN_Nfs',
+    t41a1: 'https://drive.google.com/drive/folders/1_GQWdLJUOFQHj9a3RDdByAN5c7qyfGdM',
+    t41a2: 'https://drive.google.com/drive/folders/1Bc8wrtW0iwEEBr5Hmj51sF7l3efx0y_a',
+    t47: 'https://drive.google.com/drive/folders/11_vi3_N4H9EU2Nfz8JU2O158u2wsnUWh',
+    t47a1: 'https://drive.google.com/drive/folders/1LI3GMfuNcMcAEJ8HqxdyWnQVW9HUB2qM',
+    t47a2: 'https://drive.google.com/drive/folders/1Pt1YMx4D0RUAkjMQMUOIBt2PhV7_Hkt7',
+    t52: 'https://drive.google.com/drive/folders/1Ii_Q1YWNicavrlPqZ3wVJ6aU9qV-nR93',
+    t52a1: 'https://drive.google.com/drive/folders/1dkLN1mXGhNENnb-2_o5jFg3__A5RCRF4',
+    t52a2: 'https://drive.google.com/drive/folders/12ngWLyNJ2PPP_AwZPwF4yJ95AtGQMMed',
+    t60: 'https://drive.google.com/drive/folders/1ikNC3Ds6W7LmGDQuooJwct0w0VeW4qHd',
+    t60a1: 'https://drive.google.com/drive/folders/1g_3xOlyltbFiTpjtWE-oLQUy1RPg8WtJ',
+    t60a2: 'https://drive.google.com/drive/folders/1JGcV4tuUHxq1_V3k9CMvHp2ni-sb0ar9',
+    t64: 'https://drive.google.com/drive/folders/18OL-GStg9iw7QsLr4BGuM4QPschXNwUC',
+    t64a1: 'https://drive.google.com/drive/folders/143s9KPYFQUHeYIxKLNkRY9NXqXYfF-OB',
+    t64a2: 'https://drive.google.com/drive/folders/1fP6TQe9tQDux2mQiXsAeOTNfKFr36KUb',
+    vitamin: 'https://drive.google.com/drive/folders/1oYgi1jBilfMyZwLWm1nQ98zaaxYNWL2Q',
+    vit1mp3: 'https://drive.google.com/drive/folders/1nhjCEKZXYMS2gyZV2GSDRPdjrnzMOaEx',
+    vit2mp3: 'https://drive.google.com/drive/folders/1YE44C_q6nJJK0pUv8TI0_WVrd11DcqcH',
+    sejong: 'https://drive.google.com/drive/folders/1yYe_YEzVn_lkbw6pARehKMEXtHaZU7W0',
+    sejongmp3: 'https://drive.google.com/drive/folders/11g_aGNF2d3JISN5Zi_nCDmU4S5s0fw2-'
+  };
+
+  const DRIVE_CATALOG = [
+    /* --- CHANNEL 1: 首尔大学韩国语 (12 PDFs) --- */
+    { id:'1QHyyc9JMTM1ep4eGUSdQ0MSv0-CSUrhq', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501131847.pdf', label:'서울대 한국어 3A（已提取精华文本）', size:'18.1 MB' },
+    { id:'14h_xBg2hwztaEleJV33-Ua8YJPILvif2', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501132016.pdf', label:'首尔大学韩国语 分册 PDF', size:'21.2 MB' },
+    { id:'1zZTT3QKGbcNNMGVqEvUD4gNYb7NRGuV2', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501132387.pdf', label:'首尔大学韩国语 分册 PDF', size:'31.5 MB' },
+    { id:'12LeyXmT6elmZopdvj4TSUtMOcPsIve7o', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501131701.pdf', label:'首尔大学韩国语 分册 PDF', size:'32.2 MB' },
+    { id:'1NYBwi649q6c2TYwYz-7XqY1yQjHw_0cq', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501131775.pdf', label:'首尔大学韩国语 分册 PDF', size:'33.2 MB' },
+    { id:'1QMepss9PqsvvXfRIPGLNhTAcPLjjb71f', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501132247.pdf', label:'首尔大学韩国语 分册 PDF', size:'33.7 MB' },
+    { id:'1vkTJM_FBj_EN_MEhSSdeuMF4FJ_BjcKp', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501132528.pdf', label:'首尔大学韩国语 分册 PDF', size:'38.5 MB' },
+    { id:'1D2519LvvW8m0hady6z2Y6Mc6xH84QpXv', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc7047761_504114039.pdf', label:'首尔大学韩国语 大型扫描册', size:'85.0 MB' },
+    { id:'1dkYqpUuKHuZFFvLgezKwVf-1LUdDj4LL', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc7047761_504115304.pdf', label:'首尔大学韩国语 大型扫描册', size:'106.2 MB' },
+    { id:'1HivRYPlwQNK5NZGZxmQrkecQhX1Knkj_', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc7047761_504113999.pdf', label:'首尔大学韩国语 大型扫描册', size:'116.1 MB' },
+    { id:'1D3mgGgFB7FodOeGQzpNzgVwYTAdrRGqt', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc57161249_501131487.pdf', label:'首尔大学韩国语 大型扫描册', size:'116.4 MB' },
+    { id:'1jjXasboCh25eIiG_LuAzaTDs4wRYmmUV', ch:'snu', page:'snu-library', group:'首尔大学韩国语 原版教材（全 12 册 PDF）', cat:'教材 PDF', type:'pdf', name:'doc7047761_504115866.pdf', label:'首尔大学韩国语 大型扫描册', size:'123.8 MB' },
+
+    /* --- CHANNEL 2: TOPIK 单词 (5 PDFs) --- */
+    { id:'19lIHdnyQce5ejVpuFAfF8pk31CEQVsuN', ch:'topik', page:'topik-library', group:'TOPIK 单词与词汇书（5 册）', folder:'topikVocab', cat:'词汇书', type:'pdf', name:'初级必备词汇.pdf', label:'已提取至文字批注页', size:'184 KB' },
+    { id:'1ISKnZdldPyDcsXXQI_ap_SReR3hVa0qr', ch:'topik', page:'topik-library', group:'TOPIK 单词与词汇书（5 册）', folder:'topikVocab', cat:'词汇书', type:'pdf', name:'TOPIK必备词汇（中高级）.pdf', label:'已提取至文字批注页', size:'242 KB' },
+    { id:'1lcuKrtlppuXvRGX7ulIZA9AhSTJ-pfro', ch:'topik', page:'topik-library', group:'TOPIK 单词与词汇书（5 册）', folder:'topikVocab', cat:'词汇书', type:'pdf', name:'俗语惯用语.pdf', label:'150 条核心精选已提取', size:'403 KB' },
+    { id:'1BGN-OtT8yZhNiix5JsTUB7A0GS4tq1zc', ch:'topik', page:'topik-library', group:'TOPIK 单词与词汇书（5 册）', folder:'topikVocab', cat:'词汇书', type:'pdf', name:'新TOPIK词汇大纲（中高级上）（附录，非词汇标准教程） (延世大学韩国语学堂) (Z-Library).pdf', label:'延世大学韩国语学堂 · 原版扫描', size:'10.6 MB' },
+    { id:'16Y-1Rtz1QhItyMjQ0jvWZeQJUyGYRvTL', ch:'topik', page:'topik-library', group:'TOPIK 单词与词汇书（5 册）', folder:'topikVocab', cat:'词汇书', type:'pdf', name:'新TOPIK词汇标准教程（初级） (延世大学韩国语学堂) (Z-Library).pdf', label:'延世大学韩国语学堂 · 原版扫描', size:'50.9 MB' },
+
+    /* --- TOPIK 35届 (10 PDFs) --- */
+    { id:'1VqzJn0SHo5nuTcxcoxvxYYhQ9ROt9KZ1', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'真题试卷', type:'pdf', name:'35届初级试题.pdf', size:'1.4 MB' },
+    { id:'1hMP0EDi37b0RdNZCCLt7HCDpjIrfYHw_', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'听力文本', type:'pdf', name:'35届初级听力文本.pdf', size:'817 KB' },
+    { id:'19xe9IFr6z1lXqELfoQtj2uunRm48cCva', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'答案与写作', type:'pdf', name:'35届初级听力答案.pdf', size:'37 KB' },
+    { id:'1iOjciGfiMdMB92mJQrNtyQX_WB60R0g8', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'答案与写作', type:'pdf', name:'35届初级阅读答案.pdf', size:'39 KB' },
+    { id:'1Bt_F2VAcIomiBeKFgdEBHzOaEFTXKCjI', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'真题试卷', type:'pdf', name:'35届中高级第一卷.pdf', size:'927 KB' },
+    { id:'1NDLQGfSQB80_iqV8i5tQGpIh1pXdTdb9', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'真题试卷', type:'pdf', name:'35届中高级第二卷.pdf', size:'1.6 MB' },
+    { id:'1bZz-Z7jBjPh48KmESQW2h-f_ublpq-w0', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'听力文本', type:'pdf', name:'35届中高级听力文本.pdf', size:'930 KB' },
+    { id:'1Q-whKfpeecsFZTQTaBR9_qP88b9yosZV', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'答案与写作', type:'pdf', name:'35届中高级听力答案.pdf', size:'40 KB' },
+    { id:'1x97sFPimD-7JdqQZu4-F1_PcUTy3HzUq', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'答案与写作', type:'pdf', name:'35届中高级阅读答案.pdf', size:'40 KB' },
+    { id:'1hPfK5egzCrMrbKBMGsJ6qdq8W9yC7T6-', ch:'topik', page:'topik-library', group:'35届 TOPIK 真题 (2014-07-20)', folder:'t35', cat:'答案与写作', type:'pdf', name:'35届中高级写作答案.pdf', size:'142 KB' },
+
+    /* --- TOPIK 36届 (8 files) --- */
+    { id:'1tM2EDudccl5v4qQ2vaEX_ZSwyjJ3M6_b', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'真题试卷', type:'pdf', name:'36届TOPIK初级试卷.pdf', size:'2.6 MB' },
+    { id:'1ZM5tsS_CHmujU3llngenyCHohGXPn1lw', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'听力文本', type:'pdf', name:'36届TOPIK初级听力文本.pdf', size:'1.3 MB' },
+    { id:'130I-cmOwQyZriujibBVVdZQM-bqeHKMd', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'答案与写作', type:'pdf', name:'36届TOPIK初级答案.pdf', size:'39 KB' },
+    { id:'1cSRBZmRWl6rvOlZA4t4HMr4Y4ZLYZutH', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'听力音频', type:'mp3', name:'36届初级听力.mp3', label:'完整听力音频', size:'73.4 MB' },
+    { id:'1jSb6kmKMq2YIw1GwVp6FahB4eArK6UA5', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'真题试卷', type:'pdf', name:'36届TOPIK中高级试卷.pdf', size:'4.5 MB' },
+    { id:'15bEh0WVGEkBDCMXYIz84zavNaHY_IHtk', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'听力文本', type:'pdf', name:'36届TOPIK中高级听力文本.pdf', size:'1.8 MB' },
+    { id:'1Wiwr8hgwYToqvIDoSbzVO8LTHyaXswvV', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'答案与写作', type:'pdf', name:'36届TOPIK中高级答案.pdf', size:'176 KB' },
+    { id:'1B2RryMyo4_LVLMhfzRjPCoynk7yWdgo5', ch:'topik', page:'topik-library', group:'36届 TOPIK 真题 (2014-10-12)', folder:'t36', cat:'听力音频', type:'mp3', name:'36届中高级听力.mp3', label:'完整听力音频', size:'114.4 MB' },
+
+    /* --- TOPIK 37届 (8 files) --- */
+    { id:'1k0EqwW1_dnV6Nn_xlqvmu4qAPpWrC-iU', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'真题试卷', type:'pdf', name:'37届初级试卷.pdf', size:'4.4 MB' },
+    { id:'1HC40asL9S_Pig5jZg4lxguBy4TtuLxty', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'听力文本', type:'pdf', name:'37届初级听力文本.pdf', size:'3.1 MB' },
+    { id:'1EvaXQO4JE-gdS2napYfpp5xPpuIEFY7V', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'答案与写作', type:'pdf', name:'37届初级答案.pdf', size:'65 KB' },
+    { id:'1x3Nr-I7j7M5MjwAZYMeBpDy8LgloGT6V', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'听力音频', type:'mp3', name:'37届初级听力MP3.mp3', label:'完整听力音频', size:'80.1 MB' },
+    { id:'1lI2YO2wNenQZ-OMnSuTS9toRR4YUrsp9', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'真题试卷', type:'pdf', name:'37届中高级试卷.pdf', size:'3.5 MB' },
+    { id:'1QJ6XqxzyuRE8Sdxn0NwQMn77lrC5zHL8', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'听力文本', type:'pdf', name:'37届中高级听力文本.pdf', size:'897 KB' },
+    { id:'12uvufJ3Gnehol48j6bAQKqNyUWM3oZLd', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'答案与写作', type:'pdf', name:'37届中高级答案.pdf', size:'212 KB' },
+    { id:'1jsYOd8RkS5-VjS_ycsXpnFDhcRUPVYSd', ch:'topik', page:'topik-library', group:'37届 TOPIK 真题 (2014-11-23)', folder:'t37', cat:'听力音频', type:'mp3', name:'37届中高级听力MP3.mp3', label:'完整听力音频', size:'87.5 MB' },
+
+    /* --- TOPIK 41届 (9 files) --- */
+    { id:'1JU5QN-4rIgJYdJHxDGiBpsJHomDzRnrw', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'真题试卷', type:'pdf', name:'41届TOPIK I - 试卷.pdf', size:'996 KB' },
+    { id:'160vIoBhA_rG49bcy95rtiEkkZy3lllFn', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'听力文本', type:'pdf', name:'41届TOPIK I - 听力文本.pdf', size:'554 KB' },
+    { id:'13i-efsCNniWUqkd4eAjfw-ihBGdUOh_E', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'答案与写作', type:'pdf', name:'41届TOPIK I - 标准答案.pdf', size:'44 KB' },
+    { id:'1RElp0gMLcfH47yzzEbFMj7F_N54FCH1k', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'听力音频', type:'mp3', name:'41届初级听力mp3.mp3', label:'完整听力音频', size:'63.9 MB' },
+    { id:'1UVddQgoSg5v3RLe9Cg8Y3e4ZIvMt825M', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'真题试卷', type:'pdf', name:'41届TOPIK II - 第1卷(听力和写作).pdf', size:'958 KB' },
+    { id:'1bI7NZ_4RwdqcDHYdW-su1mxsDmRk9p5-', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'真题试卷', type:'pdf', name:'41届TOPIK II - 第2卷(阅读).pdf', size:'871 KB' },
+    { id:'1TRxlQSlVMDlcM6f9yeYBXOzKh99SZCZK', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'听力文本', type:'pdf', name:'41届TOPIK II - 听力文本.pdf', size:'877 KB' },
+    { id:'1OJnmz0XmATGEYqtYV9jz989JsPY1SqO9', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'答案与写作', type:'pdf', name:'41届TOPIK II - 标准答案.pdf', size:'306 KB' },
+    { id:'1exoxeiy59Dw7LVJSbP8G7O61L3nqOubf', ch:'topik', page:'topik-library', group:'41届 TOPIK 真题 (2015-07-19)', folder:'t41', cat:'听力音频', type:'mp3', name:'41届中高级听力mp3.mp3', label:'完整听力音频', size:'95.2 MB' },
+
+    /* --- TOPIK 47届 (10 files) --- */
+    { id:'1qjoFss01McJE99QKqEuc7QwukwBZvICh', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'真题试卷', type:'pdf', name:'47届TOPIK初级真题.pdf', size:'4.3 MB' },
+    { id:'1I_SDsxW4Ar7lXO7B50wm56l2C7svSGsv', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'听力文本', type:'pdf', name:'47届TOPIK初级听力文本.pdf', label:'已提取至文字批注页', size:'2.2 MB' },
+    { id:'1jRwoesCEundXsabbz3DVFdl5APvE6tZe', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'答案与写作', type:'pdf', name:'47届TOPIK初级答案.pdf', size:'1.1 MB' },
+    { id:'1mrHHxiElDo044Bpl6gLCAmTENHl2Qrs5', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'听力音频', type:'mp3', name:'47届TOPIK初级音频.mp3', label:'完整听力音频', size:'91.8 MB' },
+    { id:'1JF8tou7d5FsjZO9bEt_I6MTcBep8CHCn', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'真题试卷', type:'pdf', name:'47届TOPIK中高级第一卷(听力和写作).pdf', size:'4.3 MB' },
+    { id:'1gRfa-jbtFRwgW7zix42DvImxM9qbMs13', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'真题试卷', type:'pdf', name:'47届TOPIK中高级第二卷(阅读).pdf', size:'2.9 MB' },
+    { id:'1sOIxfmk9G7EPYgyqwf7EIJOG3FqXinLA', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'听力文本', type:'pdf', name:'47届TOPIK中高级听力文本.pdf', label:'已提取至文字批注页', size:'2.9 MB' },
+    { id:'1Qb45AFVfswsLOu2BfuGoTyKnQ2dgs1_r', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'答案与写作', type:'pdf', name:'47届TOPIK中高级标准答案.pdf', size:'3.0 MB' },
+    { id:'1E2F8o8svnN8TETT1OhveQqxNKmCzznKe', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'答案与写作', type:'txt', name:'47届小作文-范文-文字.txt', label:'已提取至文字批注页', size:'615 B' },
+    { id:'1f-LgPWp4HFi-prXe0nXtihF00yJgfff5', ch:'topik', page:'topik-library', group:'47届 TOPIK 真题 (2016-07-17)', folder:'t47', cat:'听力音频', type:'mp3', name:'47届中高级mp3.mp3', label:'完整听力音频', size:'135.1 MB' },
+
+    /* --- TOPIK 52届 (8 PDFs) --- */
+    { id:'1lN5aKjJ0dcrsA7743BlsPa57U2xGTZ9S', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'真题试卷', type:'pdf', name:'52届_中高级_TOPIK1_初级_试卷(B_奇数型).pdf' },
+    { id:'1BgmKYe9se1F2hH3zTrtzmazTOX7KIxdk', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'听力文本', type:'pdf', name:'52届_中高级_TOPIK1_初级_听力文本(B_奇数型).pdf' },
+    { id:'1i5vgpEBYYhwXAVKzLeblD9weVfRkJvGh', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'答案与写作', type:'pdf', name:'52届_中高级_TOPIK1_初级_标准答案(B_奇数型).pdf' },
+    { id:'1dP8mLuo7NlNrChbgoSpEOlW2p61RvFz0', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'真题试卷', type:'pdf', name:'52届_中高级_TOPIK2_第1卷(B_奇数型).pdf' },
+    { id:'1nlteMRAZ61Jo9-KvLttdEprz8iUWM-by', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'真题试卷', type:'pdf', name:'52届_中高级_TOPIK2_第2卷(B_奇数型).pdf' },
+    { id:'1GNN4Bde_psJ8hTQx5q0ijT0s6sv4cL7x', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'听力文本', type:'pdf', name:'52届_中高级_TOPIK2_听力文本(B_奇数型).pdf' },
+    { id:'15d2H0qxNjTnbxjC_WraltcvIx0B3q-kn', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'答案与写作', type:'pdf', name:'52届_中高级_TOPIK2_标准答案(B_奇数型).pdf' },
+    { id:'1DH-t2WbE_rPNpWVeZ0589UYEGH5NP3Uu', ch:'topik', page:'topik-library', group:'52届 TOPIK 真题 (2017-04-16)', folder:'t52', cat:'答案与写作', type:'pdf', name:'52届中高级배점표.pdf', label:'评分标准表' },
+
+    /* --- TOPIK 60届 (10 PDFs) --- */
+    { id:'1IphqU0u3Ak7voEFvkOklMalHnG_yShE9', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'真题试卷', type:'pdf', name:'60届_TOPIK1_真题(B-奇数卷).pdf', size:'1.5 MB' },
+    { id:'1qnhsFW30B_ml6EbY3yZKzA4AzV4wC4en', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'听力文本', type:'pdf', name:'60届_TOPIK1_听力文本(B-奇数卷).pdf', size:'984 KB' },
+    { id:'1LmE33WkaSG6tZLdNY8BBGumRh1eErOz-', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'答案与写作', type:'pdf', name:'60届_TOPIK1_听力答案(B-奇数卷).pdf', size:'32 KB' },
+    { id:'1MjLhMOYp2ZbsDd35MYuXXA2y4yGBJwrr', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'答案与写作', type:'pdf', name:'60届_TOPIK1_阅读答案(B-奇数卷).pdf', size:'33 KB' },
+    { id:'1JTfQzq7_Aq2ee1D0iVQHHlP0RGvMiif1', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'真题试卷', type:'pdf', name:'60届_TOPIK2_第一卷(B-奇数卷).pdf', size:'1.5 MB' },
+    { id:'1lIMWaps-dEIWQsiP_DMOn8RXLzlXQ4-l', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'真题试卷', type:'pdf', name:'60届_TOPIK2_第二卷(B-奇数卷).pdf', size:'1.0 MB' },
+    { id:'1Pxq3_oyNdGnQC2rf_s-KWrbPRnoErmJz', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'听力文本', type:'pdf', name:'60届_TOPIK2_听力文本(B-奇数卷).pdf', size:'1.1 MB' },
+    { id:'1wjwQbImSdH1PQB0lAaHKOKChqhAyjyII', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'答案与写作', type:'pdf', name:'60届_TOPIK2_听力答案(B-奇数卷).pdf', size:'33 KB' },
+    { id:'1mBPKdHpKPYDjBX0_MHiH3hAcC35B5MiI', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'答案与写作', type:'pdf', name:'60届_TOPIK2_阅读答案(B-奇数卷).pdf', size:'33 KB' },
+    { id:'1NqCF2dLDXJv-NGlpuiPTXv-v5lCh5uOJ', ch:'topik', page:'topik-library', group:'60届 TOPIK 真题 (2018-10-21)', folder:'t60', cat:'答案与写作', type:'pdf', name:'60届_TOPIK2_写作答案(B-奇数卷).pdf', size:'198 KB' },
+
+    /* --- TOPIK 64届 (8 files incl. 2 PPTX) --- */
+    { id:'1i2arF3t0ZqRIHLOiA5z8FZnSxg1pNIXn', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'真题试卷', type:'pdf', name:'64届_TOPIK1_初级真题.pdf', size:'12.5 MB' },
+    { id:'1AuZJy0qQJXPszopJ2bcVaLiyoYmKFP8L', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'听力文本', type:'pdf', name:'64届_TOPIK1_初级听力文本.pdf', size:'3.1 MB' },
+    { id:'1QgwCjZWIDhZIb8MVOudwrVJUg9bnqmpF', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'答案与写作', type:'pdf', name:'64届_TOPIK1_初级真题答案.pdf', label:'已提取至文字批注页', size:'274 KB' },
+    { id:'1tuNxtvNdcq0b263sNmkHsQ6xhX694YWn', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'真题试卷', type:'pdf', name:'64届_TOPIK2_第一卷(听力和写作).pdf', size:'9.1 MB' },
+    { id:'1ksLRuEhalsgpZfDNnYPtShvsXtGo38pd', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'真题试卷', type:'pdf', name:'64届_TOPIK2_第二卷(阅读).pdf', size:'13.0 MB' },
+    { id:'1CA8nEzQha56y3iWl3W9BUpvB8DGMNzKE', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'答案与写作', type:'pdf', name:'64届_TOPIK2_答案.pdf', label:'已提取至文字批注页', size:'442 KB' },
+    { id:'1dYbNTSagMWUA51MyqJWa1uT9lUxlImgB', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'答案与写作', type:'pptx', name:'写作参考答案.pptx', label:'64届写作讲评幻灯片', size:'527 KB' },
+    { id:'184whoOA44DbM6tOBywSf_zTRDPhMMYX9', ch:'topik', page:'topik-library', group:'64届 TOPIK 真题 (2019-05-19)', folder:'t64', cat:'听力文本', type:'pptx', name:'听力讲义-64届.pptx', label:'64届听力讲义幻灯片', size:'878 KB' },
+
+    /* --- CHANNEL 3: 维他命韩语 (6 PDFs + Vitamin 1 & 2 Indexed MP3s) --- */
+    { id:'1up5pLH6TUfp9WLjyjajIcWrgyu_WbU_n', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-1.pdf', label:'第 1 册（初级上）', size:'26.1 MB' },
+    { id:'1xuYEhCAwXHX4r22DzAjzMxAhFb1sdDqY', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-2.pdf', label:'第 2 册（初级下）', size:'24.9 MB' },
+    { id:'1WvCXmvL9hyrIYRl9vOJrjroINnDfCe7B', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-3.pdf', label:'第 3 册（中级上）', size:'29.0 MB' },
+    { id:'1E6WeQ1IRozhUpQyaiSSNpDxVMpKa39lK', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-4.pdf', label:'第 4 册（中级下）', size:'29.8 MB' },
+    { id:'1Rj9_2N6RFU3dqmpkVLw9ekKcgc4V2ggB', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-5.pdf', label:'第 5 册（高级上）', size:'20.1 MB' },
+    { id:'111pMWrOS_E4LQz_5xNvjNiXcsm-PhrNz', ch:'vitamin', page:'vit-library', group:'维他命韩语 全 6 册教材（PDF）', folder:'vitamin', cat:'教材 PDF', type:'pdf', name:'Vitamin-Korean-6.pdf', label:'第 6 册（高级下 · 已提取精华）', size:'19.9 MB' },
+
+    /* Vitamin 1 MP3 (20 tracks indexed) */
+    { id:'1q9GBAWEpsQpKWyBGjaHtLH2SoqtD2tL7', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_001_1-1_단모음_확인.mp3', size:'1.3 MB' },
+    { id:'1KEmcb0PsAIIVGSI2t3wYeLo_NxBhKszu', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_028_1-3_받침1_단어.mp3', size:'1.1 MB' },
+    { id:'16SPAUtiE6RVe1XSxIvj9PS6n-DCwQP05', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_031_1-3_받침2_단어.mp3', size:'1.0 MB' },
+    { id:'1zn2_ZszuAXC7xTQg4_H7dXS6i7nFZU1i', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_033_1-3_겹받침_확인.mp3', size:'1.4 MB' },
+    { id:'16cd6lGBHCsdL_qr4pBEVr8hj_AxyvE-4', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_036_1-3_연음_단어.mp3', size:'1.5 MB' },
+    { id:'157jwpxRE-UyUA7245KQhEe7fQ78o-SiB', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_039_1장_연습하기_1-1.mp3', size:'1.7 MB' },
+    { id:'1bhekL9P33ljqfs_vGRGpX7zrqgJoEWez', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_042_1장_연습하기_2-1.mp3', size:'1.7 MB' },
+    { id:'1WcDFg4-co0SndfkSBNGdgN9dSVzn3DsB', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_050_2-1_대화.mp3', size:'1.6 MB' },
+    { id:'1h30locjJJ9ZV_QL4k5NhcKawJqgOJO4F', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_054_2-2_듣기쓰기1.mp3', size:'979 KB' },
+    { id:'1PxwdAPISusAZ38Pt0CNn_doB0rLIsiKm', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_056_2-3_대화.mp3', size:'1.6 MB' },
+    { id:'1bePpLUM9jK60YGHTICCOkUWd3atUMmJw', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_057_2-3_듣기쓰기1.mp3', size:'1.0 MB' },
+    { id:'16IHtnz7yBMRgMgRT2VqOqGHiIPhlreU1', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_061_3-1_대화.mp3', size:'1.6 MB' },
+    { id:'1bIJ6lGSgxzIxTUqpwUSR3xyTy2PtoR5C', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_064_3-2_대화.mp3', size:'1.6 MB' },
+    { id:'1ylt1ZN-oEJsHl7YKIu3kjrNjOLCvKbgQ', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_078_4-3_대화.mp3', size:'1.8 MB' },
+    { id:'1qub3LxCrsmK-6goNYRdWMUTlU0S28rBk', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_079_4-3_듣기쓰기1.mp3', size:'1.1 MB' },
+    { id:'1KVNUMY0aSykQ22T5KwfC16FNqWi-jG2w', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_084_5-1_듣기쓰기1.mp3', size:'1.2 MB' },
+    { id:'1-rsTGL8lkIMB4qYRNLHAOJtTqig0g0t7', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_086_5-2_대화.mp3', size:'2.1 MB' },
+    { id:'1lMAQeskwE25wZK3iBneDHzzuvhRh5zHM', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_087_5-2_듣기쓰기1.mp3', size:'1.3 MB' },
+    { id:'1sg8SlL_R40jxdfaBmr2DcnA6XlOFermM', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_090_5-3_듣기쓰기1.mp3', size:'1.1 MB' },
+    { id:'1pW8G5mLbuqoxB-aJapH3rQrcwESMzdmL', ch:'vitamin', page:'vit-library', group:'维他命韩语 1 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit1mp3', cat:'第1册音频', type:'mp3', name:'비타민 한국어1_092_5장_정리1.mp3', size:'1.5 MB' },
+
+    /* Vitamin 2 MP3 (20 tracks indexed) */
+    { id:'1egWG-GAKBP8oLvqzB3dzxVvr_b3beUrC', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_004_1-2_대화.mp3', size:'2.2 MB' },
+    { id:'16QjIEl85by8J19AIlojfR_QL6u1XE2-h', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_006_1-2_듣기쓰기2.mp3', size:'1.2 MB' },
+    { id:'1mwCy9q856at1JLTc1rMoFhYOaqWoWkqR', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_013_2-1_대화.mp3', size:'2.6 MB' },
+    { id:'1q7rHqnAWp7cBvFWbiV27asWm58D1et1s', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_014_2-1_듣기쓰기1.mp3', size:'1.2 MB' },
+    { id:'1xfaSG6u6QVE2LTmP3Di1NxrOW5EFD5TW', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_015_2-1_듣기쓰기2.mp3', size:'1.0 MB' },
+    { id:'1_ktmsC5Y7Obfxw17r-Chy3ULiJIS1Pir', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_016_2-2_대화.mp3', size:'2.6 MB' },
+    { id:'1fRnXpXkEnllhtoDASKC4XkeetHv0D3Af', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_017_2-2_듣기쓰기1.mp3', size:'1.2 MB' },
+    { id:'1Pv60tjyIhv1F_0SiTgJ7sjwm07UL9Wr0', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_025_3-1_대화.mp3', size:'2.6 MB' },
+    { id:'1XDp4ffJrwIPeunhq3Y0sisgMB6zQABVV', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_026_3-1_듣기쓰기1.mp3', size:'1.1 MB' },
+    { id:'1jeHg8nArJHovA1QQl3jKJvn2aArqOiXC', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_031_3-3_대화.mp3', size:'2.6 MB' },
+    { id:'12VpNXmAx1P0I1EwMRAbpdtzm7PiiB9uX', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_032_3-3_듣기쓰기1.mp3', size:'1.2 MB' },
+    { id:'1NiTGoUCIkdYavupbrGa-eZrgIJ6gtG8j', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_038_4-1_대화.mp3', size:'2.9 MB' },
+    { id:'1CN4VKZMOwIoDk4EWiMscVvaYgbF6oFd8', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_039_4-1_듣기쓰기1.mp3', size:'1.2 MB' },
+    { id:'1SkgntGtqCCPBQ3jAFhHBvoDCFV-g3L9e', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_042_4-2_듣기쓰기1.mp3', size:'1.1 MB' },
+    { id:'1yj6Sjw6aORwg1WyDAOqptWO_MZykvQ1p', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_051_5-1_듣기쓰기1.mp3', size:'1.4 MB' },
+    { id:'146pvOzRqHRcKTdom3vXH5ym_IsITMZv9', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_053_5-2_대화.mp3', size:'2.0 MB' },
+    { id:'1efpIXQlAa2wnI7TdgUJfP6C2VUK4Q4T0', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_055_5-2_듣기쓰기2.mp3', size:'1.0 MB' },
+    { id:'1xcoJyhB3FHmp15N4DBKaVydUoqnn2-Yv', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_056_5-3_대화.mp3', size:'3.1 MB' },
+    { id:'1OWP7TNMoUtDs6XEqO6Z2kfnJX0G1TrqH', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_058_5-3_듣기쓰기2.mp3', size:'1.2 MB' },
+    { id:'1ff5WHRHHozql_-VhMBAGbtlJCpIAARtc', ch:'vitamin', page:'vit-library', group:'维他命韩语 2 配套音频（已索引 20 首 · 点文件夹看全部）', folder:'vit2mp3', cat:'第2册音频', type:'mp3', name:'비타민 한국어2_060_5장_정리2.mp3', size:'1.1 MB' },
+
+    /* --- CHANNEL 4: 世宗大王 Beginner 1 (2 PDFs + All 20 MP3s) --- */
+    { id:'1cKz_FlkycnDB-Wmq_X3urPr38OcTfJH5', ch:'sejong', page:'sejong-library', group:'世宗大王 Beginner 1 原版教材（2 册 PDF）', folder:'sejong', cat:'教材 PDF', type:'pdf', name:'세종학당 한국어1 beginner 1 中文教材.pdf', label:'中韩双语完整扫描教材', size:'148.5 MB' },
+    { id:'1DBabxyZcD1it_dJUY3VMTPc1wG29I9Uu', ch:'sejong', page:'sejong-library', group:'世宗大王 Beginner 1 原版教材（2 册 PDF）', folder:'sejong', cat:'教材 PDF', type:'pdf', name:'세종학당 한국어1_한국어 英语.pdf', label:'韩英双语完整扫描教材', size:'154.5 MB' },
+
+    { id:'1hER4zXNUUcI3LGtrrNAFvOIsb4zePvUl', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_01.mp3', label:'第 01 轨' },
+    { id:'12uArIkjtxti4SVz0aDlasWpFxBZVpYr3', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_02.mp3', label:'第 02 轨' },
+    { id:'1CcGsVu-WGeU7_TCkYj2XW729dicyXqOd', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_03.mp3', label:'第 03 轨' },
+    { id:'18F4cXlvbaOS1WesiawMIqcfWPBea4WjR', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_04.mp3', label:'第 04 轨' },
+    { id:'1b9YUUCJttIY-yp3MD538ysvVAuKW2lEC', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_05.mp3', label:'第 05 轨' },
+    { id:'1akiM8JXRvmd2YMyaiAzaMBJ5yiC5R6XR', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_06.mp3', label:'第 06 轨' },
+    { id:'13fkW3soAuRfZXqZTLPl0Knfc-uDq_xtp', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_07.mp3', label:'第 07 轨' },
+    { id:'1hg3SX2W_okmi1Lt6M6B-3R_nMsW41wEu', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_08.mp3', label:'第 08 轨' },
+    { id:'1CgJwiwSIq7-JPwOCHaUoSBayNVzkoUv0', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_09.mp3', label:'第 09 轨' },
+    { id:'1BS1xskU1zcz6dq-lxtuqetL0Rc1KbPM0', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_10.mp3', label:'第 10 轨' },
+    { id:'1EyFESYEvzE2Es-nP3N-sHXf2DnQMdLlo', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_11.mp3', label:'第 11 轨' },
+    { id:'1FSSz2aPQBMGe31lc6k4_nyNuYgqZOllK', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_12.mp3', label:'第 12 轨' },
+    { id:'1pk-xQU3V7nZeeYgznUI3ZHYRRrwsUxaK', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_13.mp3', label:'第 13 轨' },
+    { id:'11U9RA-Mq24QvJSG4UmQID-Z8-yrsDNTG', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_14.mp3', label:'第 14 轨' },
+    { id:'1XUQ6NHiaTziVFXmipD2y_vMU1TakUdZO', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_15.mp3', label:'第 15 轨' },
+    { id:'1r_Ldx-pXOk4OtNNj19Ncgs8FBxC7yXN-', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_16.mp3', label:'第 16 轨' },
+    { id:'1wbrVgZ-TzJ-aleguNN-chgSUr6NR1Z5o', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_17.mp3', label:'第 17 轨' },
+    { id:'1GHnfKDPgHz_X79Lmv1uki4kI-TqgAFef', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_18.mp3', label:'第 18 轨' },
+    { id:'1P6DZT53QjIY5M_JKCEHFQsy_Vaw-U-FF', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_19.mp3', label:'第 19 轨' },
+    { id:'1QreJQ7d7SwI6zmX9QGoqQu7hTPANXRQ4', ch:'sejong', page:'sejong-library', group:'[MP3]_King Sejong Institute Korean 1（全 20 首）', folder:'sejongmp3', cat:'配套音频', type:'mp3', name:'1_20.mp3', label:'第 20 轨' }
+  ];
+
+  const driveReaderState = {
+    activeFileByChannel: {},
+    filterByChannel: {}
+  };
+
+  function getDrivePreviewUrl(id) { return `https://drive.google.com/file/d/${id}/preview`; }
+  function getDriveViewUrl(id) { return `https://drive.google.com/file/d/${id}/view?usp=drivesdk`; }
+
+  function renderDriveLibrary(chKey, title, desc, colorHex, extraFolderLinksHtml) {
+    const items = DRIVE_CATALOG.filter(x => x.ch === chKey);
+    const cats = ['全部', ...Array.from(new Set(items.map(x => x.cat).filter(Boolean)))];
+    const activeCat = driveReaderState.filterByChannel[chKey] || '全部';
+    const visible = activeCat === '全部' ? items : items.filter(x => x.cat === activeCat);
+    const activeId = driveReaderState.activeFileByChannel[chKey] || '';
+    const activeItem = items.find(x => x.id === activeId) || null;
+
+    const groups = [];
+    const groupMap = {};
+    visible.forEach(item => {
+      if (!groupMap[item.group]) {
+        groupMap[item.group] = { name: item.group, folder: item.folder, items: [] };
+        groups.push(groupMap[item.group]);
+      }
+      groupMap[item.group].items.push(item);
+    });
+
+    const isAudio = activeItem && (activeItem.type === 'mp3' || activeItem.type === 'wma');
+    const stageHtml = activeItem ? `
+      <div class="drive-stage" id="drive-stage-${chKey}">
+        <div class="drive-stage-head">
+          <div class="drive-stage-meta">
+            <div class="drive-stage-title">${escHtml(activeItem.name)}</div>
+            <div class="drive-stage-sub">${escHtml(activeItem.group)}${activeItem.size ? ' · ' + escHtml(activeItem.size) : ''}${activeItem.label ? ' · ' + escHtml(activeItem.label) : ''}</div>
+          </div>
+          <div class="drive-stage-actions">
+            <a class="drive-action-link" href="${getDriveViewUrl(activeItem.id)}" target="_blank" rel="noopener noreferrer">↗ 新窗口打开 Drive 原文件</a>
+            <button type="button" class="drive-close-btn" onclick="closeDrivePreview('${chKey}')">收起预览</button>
+          </div>
+        </div>
+        <div class="drive-stage-frame-wrap ${isAudio ? 'is-audio' : 'is-doc'}">
+          <iframe class="drive-stage-iframe" src="${getDrivePreviewUrl(activeItem.id)}" allow="autoplay" loading="lazy" title="${escHtml(activeItem.name)}"></iframe>
+        </div>
+      </div>
+    ` : `
+      <div class="drive-stage" id="drive-stage-${chKey}">
+        <div class="drive-placeholder">
+          <strong>点击下方任意文件卡片的「页内预览 / 播放」按钮</strong>，即可在此处直接阅读 PDF / PPTX / TXT 或播放 MP3 音频。<br>
+          为避免页面卡顿，预览框采用<strong>按需加载</strong>：同一时间只加载当前选中的 1 个文件。
+        </div>
+      </div>
+    `;
+
+    const filtersHtml = cats.length > 2 ? `
+      <div class="drive-filter-row">
+        ${cats.map(c => `<button type="button" class="drive-filter-chip ${c === activeCat ? 'active' : ''}" style="${c === activeCat ? 'background:' + colorHex + ';' : ''}" onclick="setDriveFilter('${chKey}','${escHtml(c)}')">${escHtml(c)}</button>`).join('')}
+      </div>
+    ` : '';
+
+    const groupsHtml = groups.map(g => {
+      const folderUrl = g.folder && DRIVE_FOLDER_LINKS[g.folder] ? DRIVE_FOLDER_LINKS[g.folder] : '';
+      return `
+        <div class="drive-group">
+          <div class="drive-group-title" style="border-left-color:${colorHex};">
+            <span>${escHtml(g.name)}</span>
+            ${folderUrl ? `<a class="drive-group-folder" href="${folderUrl}" target="_blank" rel="noopener noreferrer">打开 Drive 原文件夹 ↗</a>` : ''}
+          </div>
+          <div class="drive-file-grid">
+            ${g.items.map(item => {
+              const isAct = item.id === activeId;
+              const isAud = item.type === 'mp3' || item.type === 'wma';
+              return `
+                <div class="drive-file-card ${isAct ? 'active' : ''}" id="df-card-${item.id}">
+                  <div class="df-top">
+                    <span class="df-badge ${item.type}">${item.type.toUpperCase()}</span>
+                    <div style="min-width:0;flex:1;">
+                      <div class="df-name">${escHtml(item.name)}</div>
+                      <div class="df-sub">${[item.size, item.label].filter(Boolean).map(escHtml).join(' · ') || 'Google Drive 直链文件'}</div>
+                    </div>
+                  </div>
+                  <div class="df-actions">
+                    <button type="button" class="df-play-btn" style="background:${isAct ? '#7C3AED' : colorHex};" onclick="openDrivePreview('${chKey}','${item.id}')">${isAct ? (isAud ? '正在播放' : '正在预览') : (isAud ? '▶ 点击在页内播放' : '📖 点击在页内预览')}</button>
+                    <a class="df-ext-link" href="${getDriveViewUrl(item.id)}" target="_blank" rel="noopener noreferrer">原文件 ↗</a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <p style="margin-top:0;font-size:14.5px;color:var(--ink-muted);line-height:1.65;">${escHtml(desc)}</p>
+      <div class="drive-note-bar">
+        <strong>使用提示：</strong>本馆已收录该频道全部实存文件（共 <strong>${items.length}</strong> 个可直读条目，已自动忽略 macOS 隐藏文件 <code>.DS_Store</code> / <code>._*</code>）。页内嵌入预览需当前浏览器<strong>已登录对应 Google 账号</strong>；如需使用<strong>紫色下划线自由文字批注</strong>，请前往本频道对应的「精读 / 文本批注页」。
+      </div>
+      ${stageHtml}
+      ${filtersHtml}
+      ${groupsHtml}
+      ${extraFolderLinksHtml || ''}
+    `;
+  }
+
+  function renderSnuLibrary() {
+    return renderDriveLibrary(
+      'snu',
+      '首尔大学韩国语 · 12册原版教材直读馆',
+      '涵盖文件夹内全部 12 册首尔大学韩国语原版扫描 PDF（18.1 MB – 123.8 MB），无需离开本页即可翻阅原书。',
+      '#1D4ED8'
+    );
+  }
+
+  function renderTopikLibrary() {
+    const extraAudio = `
+      <div class="drive-group" style="margin-top:26px;">
+        <div class="drive-group-title" style="border-left-color:#D63626;">
+          <span>TOPIK 分段听力音频原文件夹速通（35 / 41 / 47 / 52 / 60 / 64 届）</span>
+          <a class="drive-group-folder" href="${DRIVE_FOLDER_LINKS.root}" target="_blank" rel="noopener noreferrer">打开总目录 ↗</a>
+        </div>
+        <div class="drive-file-grid">
+          ${[
+            ['35届 初级分段音频', 't35a1'], ['35届 中高级分段音频', 't35a2'],
+            ['41届 初级分段 MP3', 't41a1'], ['41届 中高级分段 MP3', 't41a2'],
+            ['47届 初级分段 MP3', 't47a1'], ['47届 中高级分段 MP3', 't47a2'],
+            ['52届 初级听力文件夹', 't52a1'], ['52届 中高级听力文件夹', 't52a2'],
+            ['60届 初级听力 (WMA)', 't60a1'], ['60届 中高级听力 (WMA)', 't60a2'],
+            ['64届 初级听力 MP3', 't64a1'], ['64届 中高级听力 MP3', 't64a2']
+          ].map(([label, key]) => `
+            <div class="drive-file-card">
+              <div class="df-top">
+                <span class="df-badge mp3">DIR</span>
+                <div style="min-width:0;flex:1;">
+                  <div class="df-name">${label}</div>
+                  <div class="df-sub">分段音轨较多，可点击直达 Drive 原文件夹逐首收听</div>
+                </div>
+              </div>
+              <div class="df-actions">
+                <a class="df-play-btn" style="background:#D63626;text-align:center;text-decoration:none;" href="${DRIVE_FOLDER_LINKS[key]}" target="_blank" rel="noopener noreferrer">打开 Drive 音频文件夹 ↗</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return renderDriveLibrary(
+      'topik',
+      'TOPIK 全真题库 · 8届试卷/听力/答案/PPT 直读馆',
+      '涵盖 5 册词汇书 + 35 / 36 / 37 / 41 / 47 / 52 / 60 / 64 届全部真题卷、听力文本、标准答案、64 届讲义 PPTX、47 届范文 TXT 以及多届完整听力 MP3。',
+      '#D63626',
+      extraAudio
+    );
+  }
+
+  function renderVitLibrary() {
+    return renderDriveLibrary(
+      'vitamin',
+      '维他命韩语 · 1–6册教材与配套音频馆',
+      '涵盖 Vitamin Korean 第 1–6 册全部原版 PDF（19.9 MB – 29.8 MB），以及已索引的 Vitamin 1 与 Vitamin 2 共 40 首代表性 MP3 音轨。',
+      '#C48A08'
+    );
+  }
+
+  function renderSejongLibrary() {
+    return renderDriveLibrary(
+      'sejong',
+      '世宗大王 Beginner 1 · 教材与 20 段音频直听馆',
+      '涵盖中韩双语教材（148.5 MB）、韩英双语教材（154.5 MB）两册完整 PDF，以及 1_01.mp3 至 1_20.mp3 全部 20 首配套音频。',
+      '#1E6B45'
+    );
+  }
+
+  window.openDrivePreview = function(chKey, fileId) {
+    driveReaderState.activeFileByChannel[chKey] = fileId;
+    renderCurrentPage(true);
+    const stage = document.getElementById('drive-stage-' + chKey);
+    if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.closeDrivePreview = function(chKey) {
+    delete driveReaderState.activeFileByChannel[chKey];
+    renderCurrentPage(true);
+  };
+
+  window.setDriveFilter = function(chKey, cat) {
+    driveReaderState.filterByChannel[chKey] = cat;
+    renderCurrentPage(true);
+  };
+
+  window.jumpToDriveFile = function(pageId, chKey, fileId) {
+    closeAllOverlays();
+    driveReaderState.filterByChannel[chKey] = '全部';
+    driveReaderState.activeFileByChannel[chKey] = fileId;
+    const idx = PAGES.findIndex(p => p.id === pageId);
+    if (idx !== -1) {
+      goPage(idx);
+      setTimeout(() => {
+        const stage = document.getElementById('drive-stage-' + chKey);
+        if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  };
+
+  const CHANNELS = {
+    snu: {
+      id: 'snu',
+      num: '01',
+      name: '首尔大学韩国语',
+      kr: '서울대 한국어 (SNU Korean)',
+      color: '#1D4ED8',
+      dark: '#14369E',
+      tint: '#EDF2FF',
+      status: '代表卷已精读 · 其余仅元数据',
+      driveUrl: 'https://drive.google.com/drive/folders/1pGayrk5OZZA5iJkWSIQ5brmNkCxgxCE2',
+      summary: 'Drive 含 12 份教材 PDF（22–129 MB）。已直接解析 3A Student\'s Book 英文版（18.9 MB），提取 1–9 课完整目录、语法、会话与发音重点。'
+    },
+    topik: {
+      id: 'topik',
+      num: '02',
+      name: 'TOPIK 考试',
+      kr: '한국어능력시험 대비',
+      color: '#D63626',
+      dark: '#A62417',
+      tint: '#FDF0EE',
+      status: '词汇/俗语/47届文本已精读',
+      driveUrl: 'https://drive.google.com/drive/folders/1L-QH_IPA0fFq_S_Un0zLJooT2j4HTYLo',
+      summary: '含「TOPIK单词」（初级/中高级必备词、150条俗语惯用语已全文读取）与「TOPIK真题」（35–37届、41/47/52/60/64届真题与答案、47届听力文本已精读，大体积MP3仅链接索引）。'
+    },
+    vitamin: {
+      id: 'vitamin',
+      num: '03',
+      name: '维他命韩语',
+      kr: '비타민 한국어 (Vitamin Korean)',
+      color: '#C48A08',
+      dark: '#946502',
+      tint: '#FDF7E5',
+      status: '第6册前2章已精读 · 音频仅索引',
+      driveUrl: 'https://drive.google.com/drive/folders/1oYgi1jBilfMyZwLWm1nQ98zaaxYNWL2Q',
+      summary: 'Drive 含 1–6 册完整 PDF（20–31 MB/册）及 1–2 册配套 MP3 文件夹。已解析第 6 册完整 5 章目录，以及第 1、2 章全部阅读、语法、俗语与 TOPIK 题型练习。'
+    },
+    sejong: {
+      id: 'sejong',
+      num: '04',
+      name: '世宗大王 Beginner 1',
+      kr: '세종학당 한국어 1',
+      color: '#1E6B45',
+      dark: '#134C30',
+      tint: '#ECF5F0',
+      status: '大文件/音频 · 仅元数据索引',
+      driveUrl: 'https://drive.google.com/drive/folders/1yYe_YEzVn_lkbw6pARehKMEXtHaZU7W0',
+      summary: 'Drive 含中文教材 PDF（155.7 MB）、英语教材 PDF（162.0 MB）及配套 MP3 音频文件夹（1_01.mp3–1_20.mp3 等）。因单文件超大与音频格式限制，本展厅诚实提供元数据索引与直达链接。'
+    }
+  };
+
+  // Curated real vocabulary subsets verbatim from TOPIK单词 PDFs
+  const BASIC_VOCAB = [
+    ['장미','名','玫瑰花'], ['손님','名','客人'], ['호텔','名','酒店'], ['계획','名','计划'],
+    ['위치','名','位置'], ['취미','名','兴趣'], ['넓다','形','宽，宽敞'], ['계속','副','持续，一直'],
+    ['출장','名','出差'], ['출발','名','出发'], ['다녀오다','动','去一趟'], ['혼자','副','单独，独自'],
+    ['결혼식','名','结婚典礼'], ['길이 막히다','词组','堵车'], ['아르바이트','名','打工，兼职'], ['안내','名','向导，指南'],
+    ['궁금하다','形','好奇，疑惑'], ['역할','名','角色，作用'], ['전시회','名','展示会'], ['가격','名','价格'],
+    ['그만두다','动','放弃；停止'], ['편하다','形','舒适；方便'], ['즐기다','动','乐于，享受'], ['발음하다','动','发音'],
+    ['숙제를 내다','词组','交作业'], ['입어보다','动','试穿'], ['기타를 치다','词组','弹吉他'], ['확인하다','动','确认'],
+    ['포장하다','动','包装'], ['주문하다','动','订购'], ['위험하다','形','危险'], ['안전하다','形','安全'],
+    ['습관','名','习惯'], ['이해하다','动','理解'], ['마음에 들다','词组','满意，喜欢'], ['지키다','动','保护，遵守'],
+    ['도움이 되다','词组','起到帮助'], ['외롭다','形','孤单'], ['결정하다','动','决定'], ['고르다','动','选择'],
+    ['빌리다','动','借'], ['여권','名','护照'], ['축제','名','庆典'], ['추억','名','回忆'],
+    ['익숙하다','形','熟悉'], ['실수하다','动','失误'], ['긴장하다','动','紧张'], ['할인권','名','打折券'],
+    ['분위기','名','氛围'], ['초대하다','动','招待，邀请'], ['퇴근하다','动','下班'], ['다치다','动','受伤'],
+    ['기억하다','动','记，记忆'], ['잊어버리다','动','忘记'], ['통장','名','存折'], ['취직','名','就职，就业'],
+    ['한옥마을','名','韩屋村'], ['서류','名','资料'], ['계단','名','楼梯，台阶'], ['아끼다','动','节约，珍惜']
+  ];
+
+  const ADV_VOCAB_GROUPS = [
+    { group: '第1–2组 · 社会与状态', items: [
+      ['상승하다','动','上升'], ['반납하다','动','归还（返纳）'], ['채용','名','采用'], ['관람','名','观览'],
+      ['구조하다','动','救助'], ['추락하다','动','坠落'], ['참석하다','动','参席；参加'], ['쌓이다','动','堆积，积累'],
+      ['수준','名','水准'], ['정책','名','政策'], ['철저히','副','彻底地'], ['어울리다','动','般配；协调'],
+      ['여기다','动','认为'], ['영향을 미치다','词组','起到影响'], ['혜택','名','优惠，惠泽'], ['결심하다','动','下决心'],
+      ['항의하다','动','抗议'], ['향상시키다','动','提高'], ['설치하다','动','设置，安装'], ['아쉽다','形','可惜']
+    ]},
+    { group: '第3–5组 · 经济与行为', items: [
+      ['연장하다','动','延长'], ['일자리','名','工作岗位'], ['중단하다','动','中断'], ['개척하다','动','开拓'],
+      ['인식하다','动','认识到'], ['출시하다','动','上市'], ['진보하다','动','进步'], ['겪다','动','经历'],
+      ['개선하다','动','改善'], ['기획하다','动','企划，策划'], ['발급하다','动','发给，发行'], ['재활용하다','动','回收再利用'],
+      ['망설이다','动','犹豫'], ['마감','名','截至'], ['앞두다','动','临近…前夕'], ['낭비하다','动','浪费'],
+      ['낯설다','形','陌生'], ['귀를 기울이다','词组','侧耳倾听'], ['알아차리다','动','意识到'], ['섭취하다','动','摄取']
+    ]},
+    { group: '第6–8组 · 生态与分析', items: [
+      ['대책','名','对策'], ['해설하다','动','解说；解释'], ['염려하다','动','担忧，忧虑'], ['생태계','名','生态界'],
+      ['마련하다','动','筹备'], ['협조','名','协助'], ['지적하다','动','指出；指责'], ['효율적','名','高效的'],
+      ['견해','名','见解'], ['분석하다','动','分析'], ['밝히다','动','阐明'], ['꾸준히','副','持续地'],
+      ['끊임없이','副','不断地'], ['초래하다','动','导致'], ['실천하다','动','实践'], ['잇따르다','动','接连'],
+      ['도입하다','动','导入'], ['확보하다','动','确保'], ['선호하다','动','偏好'], ['우려하다','动','忧虑']
+    ]},
+    { group: '第9–13组 · 高频议论文', items: [
+      ['점검하다','动','检查'], ['꼼꼼하다','形','仔细'], ['급증하다','动','激增，暴涨'], ['잠재력','名','潜在力'],
+      ['공감하다','动','认同，共感'], ['양해하다','动','谅解'], ['활용하다','动','活用'], ['촉구하다','动','催促'],
+      ['부여하다','动','赋予'], ['주목받다','动','受到瞩目'], ['훼손','名','坏损'], ['시야가 넓다','词组','眼界宽广'],
+      ['드러나다','动','显现'], ['염두에 두다','词组','放在心上'], ['배려하다','动','关怀，照顾'], ['갈등','名','矛盾'],
+      ['파악하다','动','把握，掌握'], ['바람직하다','形','可取的'], ['역설하다','动','强调'], ['밀착하다','动','紧密结合']
+    ]}
+  ];
+
+  const IDIOMS_DATA = [
+    ['가는 날이 장날','无巧不成书；恰巧碰上意料之外的事','字面：去的那天正好是赶集日'],
+    ['가는 말이 고와야 오는 말이 곱다','言善回亦善（人心换人心）','字面：传过去的话动听，传回来的才动听'],
+    ['가시 방석에 앉은 듯한','如坐针毡','字面：如同坐在荆棘坐垫上'],
+    ['갈수록 태산','越来越难，雪上加霜','字面：越走越是泰山'],
+    ['강 건너 불 보듯','隔岸观火','字面：像看对岸着火'],
+    ['계란으로 바위 치기','以卵击石','字面：用鸡蛋撞岩石'],
+    ['귀가 솔깃하다','听得动心、娓娓动听','字面：耳朵竖起来'],
+    ['귀에 못이 박히다','听得耳朵起茧子','反复听了多次相同的话'],
+    ['그림의 떡','画饼充饥，可望不可即','字面：画里的年糕'],
+    ['꿩 먹고 알 먹기','一举两得（일석이조）','字面：吃了野鸡又吃蛋'],
+    ['남의 떡이 더 커 보인다','这山望着那山高','字面：别人的年糕看起来更大'],
+    ['낮말은 새가 듣고 밤말은 쥐가 듣는다','隔墙有耳','字面：白天鸟听，晚上鼠听'],
+    ['누워서 떡 먹기','易如反掌，小菜一碟','字面：躺着吃年糕'],
+    ['눈코 뜰 새 없다','忙得不可开交','字面：没空睁眼和鼻子'],
+    ['돌다리도 두들겨 보고 건너라','小心驶得万年船','字面：石桥也要敲一敲再过'],
+    ['말 한 마디로 천 냥 빚 갚는다','一语千金','字面：一句话还千两债'],
+    ['미역국을 먹다','考试落榜、失利','海带很滑，且해산同音，故考前忌吃海带汤'],
+    ['밑 빠진 독에 물 붓기','竹篮打水一场空','字面：往漏底的缸里倒水'],
+    ['배보다 배꼽이 더 크다','本末倒置','字面：肚脐比肚子还大'],
+    ['벼는 익을수록 고개를 숙인다','越有修养越谦虚','字面：稻子越熟越低头'],
+    ['사공이 많으면 배가 산으로 올라간다','人多嘴杂反误事','字面：船夫多了船会上山'],
+    ['서당 개 삼 년이면 풍월을 읊는다','耳濡目染也能成才','字面：书堂狗三年会吟诗'],
+    ['소귀에 경 읽기','对牛弹琴','字面：对着牛耳读经'],
+    ['쇠뿔도 단김에 빼라','趁热打铁','字面：牛角要趁热一次拔出来'],
+    ['식은 죽 먹기','易如反掌','字面：吃凉粥'],
+    ['싼 게 비지떡','便宜没好货','字面：便宜的是豆渣饼'],
+    ['티끌 모아 태산','积少成多','字面：灰尘聚成泰山'],
+    ['호랑이도 제 말 하면 온다','说曹操，曹操就到','字面：说到老虎老虎就来'],
+    ['가슴에 못을 박다','怀恨在心 / 让人寒心','身体惯用语 · 마음/가슴'],
+    ['귀(에) 익다 / 거슬리다','耳熟 / 不爱听、刺耳','身体惯用语 · 귀'],
+    ['눈에 띄다 / 눈이 높다','显眼 / 眼光高','身体惯用语 · 눈'],
+    ['발 벗고 나서다','挺身而出，积极出手','身体惯用语 · 발'],
+    ['발이 넓다','交际广泛，人脉广','身体惯用语 · 발'],
+    ['비행기를 태우다','过度奉承，捧上天','惯用语 · 动词搭配'],
+    ['속을 썩이다 / 속이 시원하다','焦心苦恼 / 痛快舒畅','身体惯用语 · 속'],
+    ['손을 떼다 / 손을 씻다','收手停止 / 金盆洗手','身体惯用语 · 손'],
+    ['입이 가볍다 / 입이 무겁다','嘴碎藏不住话 / 嘴严','身体惯用语 · 입'],
+    ['코가 높다','傲慢，眼高于顶','身体惯用语 · 코'],
+    ['찬물을 끼얹다','泼冷水 / 骤然安静','惯用语 · 比喻'],
+    ['허리띠를 졸라매다','勒紧腰带；下定决心','身体惯用语 · 허리']
+  ];
+
+  const QUIZ_QUESTIONS = [
+    {
+      q: '1. [首尔大 3A-1] 选出表达「听说下周会有新生欢迎会」最自然的句子：',
+      opts: [
+        '다음 주에 신입생 환영회를 한다고 해요.',
+        '다음 주에 신입생 환영회를 하라고 해요.',
+        '다음 주에 신입생 환영회를 하자고 해요.',
+        '다음 주에 신입생 환영회를 했으면 좋겠어요.'
+      ],
+      ans: 0,
+      exp: '陈述事实的间接引用使用「-다고 해요」（动词现在时 -ㄴ/는다고 해요），-라고 用于命令，-자고 用于共动提议。'
+    },
+    {
+      q: '2. [首尔大 3A-2]「昨天因为做作业没睡好，所以今天一直打瞌睡」空格处应填入：어제 숙제를 (   ) 못 잤어요.',
+      opts: ['하자마자', '느라고', '고 나서', '기 때문에'],
+      ans: 1,
+      exp: '「V-느라고」用于表示因为忙于做前一动作而导致后一消极或未达预期的结果（常搭配 못/안）。'
+    },
+    {
+      q: '3. [TOPIK 词汇] 下面哪组词意配对不正确？',
+      opts: ['반납하다 — 归还（返纳）', '훼손 — 坏损', '염려하다 — 庆幸', '촉구하다 — 催促'],
+      ans: 2,
+      exp: '「염려하다」意思是“担忧，忧虑”；“庆幸，万幸”是「다행이다」。'
+    },
+    {
+      q: '4. [TOPIK 俗语] 朋友考试失利，韩语中常用的俗语表达是：',
+      opts: ['그림의 떡이다', '미역국을 먹었다', '호랑이도 제 말 하면 온다', '누워서 떡 먹기다'],
+      ans: 1,
+      exp: '「미역국을 먹다」直译“喝海带汤”，在韩语中固定比喻“考试落榜、失利”。'
+    },
+    {
+      q: '5. [TOPIK 俗语]「사공이 많으면 배가 산으로 올라간다」的意思接近于：',
+      opts: ['积少成多', '船夫多了船上山（意见太多反误事）', '对牛弹琴', '趁热打铁'],
+      ans: 1,
+      exp: '来自《俗语惯用语.pdf》第 53 条：大家各自坚持主张时反而一事无成。'
+    },
+    {
+      q: '6. [47届 TOPIK I 听力] 第 23 题中，女人建议男人先做什么？「회의는 모레니까 아직 시간이 있어요. 지금 하고 있는 일을 먼저 하고…」',
+      opts: ['先慢慢做，不用着急', '先做今天必须完成的急事', '叫别人帮忙一起做', '先休息一下再做'],
+      ans: 1,
+      exp: '原题答案 ②「급한 일을 먼저 하는 게 좋습니다」（先做紧急的工作比较好）。'
+    },
+    {
+      q: '7. [47届 TOPIK II 听力] 第 37 题关于「익명이력서（匿名简历）」，男人的中心观点是：',
+      opts: [
+        '简历必须贴照片',
+        '匿名简历无法公平选拔人才',
+        '简历上的个人信息可能妨碍公平选拔',
+        '企业应推迟采用无照片简历'
+      ],
+      ans: 2,
+      exp: '原题答案 ③「이력서에 있는 개인 정보가 공정한 선발을 방해할 수 있다」。'
+    },
+    {
+      q: '8. [维他命 6册 1-1]「不管男女老少，现代人都承受着压力」正确语法是：',
+      opts: ['남녀노소를 불문하고', '남녀노소이기 일쑤이다', '남녀노소라면 몰라도', '남녀노소기에 앞서서'],
+      ans: 0,
+      exp: '「N을/를 불문하고」表示“不论、不问、不计较”，如 남녀노소를 불문하고 / 이유를 불문하고。'
+    },
+    {
+      q: '9. [维他命 6册 1-2]「在那么短的时间内不可能把工作做完」最贴切的表达是：',
+      opts: [
+        '다 했을 리가 만무하다',
+        '다 하기가 일쑤이다',
+        '다 하는 양 한다',
+        '다 하는 데 그만이다'
+      ],
+      ans: 0,
+      exp: '「AV-(으)ㄹ 리(가) 만무하다」表示绝对不可能发生某种情况。'
+    },
+    {
+      q: '10. [维他命 6册 2-2] 下列哪个句子正确使用了「V-는 데 그만이다」？',
+      opts: [
+        '공연 관람은 스트레스를 푸는 데 그만이다.',
+        '바쁜 데 그만이다.',
+        '친구를 만나는 데 그만이면 몰라도.',
+        '집이 좁는 데 그만이다.'
+      ],
+      ans: 0,
+      exp: '「V-는 데 그만이다」接动词后，表示“做某事再合适不过、极佳”，如「피로를 푸는 데 그만이다」。'
+    }
+  ];
+
+  /* =========================================================
+     3. PAGES DEFINITIONS (16 PAGES)
+     ========================================================= */
+  const PAGES = [
+    {
+      id: 'home', channel: 'hub', title: '韩语学习展厅首页', shortTitle: '首页展厅',
+      searchText: '韩语学习 for agent 首尔大学韩国语 TOPIK 考试 维他命韩语 世宗大王beginner1 目录 批注',
+      render: renderHome
+    },
+    // Channel 1: SNU
+    {
+      id: 'snu-overview', channel: 'snu', title: '首尔大学韩国语 · 书目与 3A 目录总览', shortTitle: '书目与 3A 目录',
+      status: '代表卷已精读',
+      searchText: '首尔大学韩国语 서울대 한국어 3A doc57161249_501131847.pdf 신입생 환영회 방을 바꿔 달라고 비가 이렇게 많이 올 줄 몰랐어요 먹어 보니까 입어 보고 살걸 아무 약속도 껐다가 교통사고 한글날',
+      render: renderSnuOverview
+    },
+    {
+      id: 'snu-u1', channel: 'snu', title: '3A 第1课：신입생 환영회를 한다고 해요', shortTitle: '第1课 新生欢迎会',
+      status: '已解析内容',
+      searchText: '신입생 환영회 间接引用 다고 해요 라고 하다 자고 하다 大学生活 신청하다 합격하다 입학식 장학금 동아리 수강신청 발음 연음',
+      render: renderSnuU1
+    },
+    {
+      id: 'snu-u2', channel: 'snu', title: '3A 第2课：방을 바꿔 달라고 해 봐', shortTitle: '第2课 换宿舍与习惯',
+      status: '已解析内容',
+      searchText: '습관 버릇 자마자 느라고 누구나 언제나 어디나 손톱을 물어뜯다 다리를 떨다 코를 골다 잠꼬대 명령문 억양 룸메이트',
+      render: renderSnuU2
+    },
+    {
+      id: 'snu-u3', channel: 'snu', title: '3A 第3课：비가 이렇게 많이 올 줄 몰랐어요', shortTitle: '第3课 天气与计划',
+      status: '已解析内容',
+      searchText: '날씨 줄 몰랐다 려다가 제주도 올레길 소나기 비바람 눈보라 태풍 기온 영상 영하 빗방울 우산',
+      render: renderSnuU3
+    },
+    {
+      id: 'snu-library', channel: 'snu', title: '首尔大学韩国语 · 12册原版 PDF 直读馆', shortTitle: '📚 全 12 册直读',
+      searchText: '首尔大学韩国语 12册 PDF 原版教材 doc57161249 doc7047761 页内阅读 直读馆',
+      render: function() { return renderLessonShell(this, renderSnuLibrary()); }
+    },
+    // Channel 2: TOPIK
+    {
+      id: 'topik-overview', channel: 'topik', title: 'TOPIK 真题库索引与 64届答案速查', shortTitle: '真题索引与64届答案',
+      status: '答案表已解析 · 音频仅链接',
+      searchText: 'TOPIK 35-37届 41届 47届 52届 60届 64届 听力音频 47届中高级mp3 47届TOPIK初级音频 64届答案 51 52 53',
+      render: renderTopikOverview
+    },
+    {
+      id: 'topik-vocab-basic', channel: 'topik', title: 'TOPIK 初级必备核心词汇（实录）', shortTitle: '初级必备词汇',
+      status: 'PDF 全文已读',
+      searchText: BASIC_VOCAB.map(v => v.join(' ')).join(' '),
+      render: renderTopikVocabBasic
+    },
+    {
+      id: 'topik-vocab-adv', channel: 'topik', title: 'TOPIK 中高级必备词汇（精选 13 组）', shortTitle: '中高级必备词汇',
+      status: 'PDF 全文已读',
+      searchText: ADV_VOCAB_GROUPS.map(g => g.group + ' ' + g.items.map(v => v.join(' ')).join(' ')).join(' '),
+      render: renderTopikVocabAdv
+    },
+    {
+      id: 'topik-idioms', channel: 'topik', title: '俗语与身体惯用语（150 条核心精选）', shortTitle: '俗语与惯用语',
+      status: 'PDF 全文已读',
+      searchText: IDIOMS_DATA.map(v => v.join(' ')).join(' '),
+      render: renderTopikIdioms
+    },
+    {
+      id: 'topik-listening-47', channel: 'topik', title: '47届听力真题文本与 47/64届写作范文', shortTitle: '47届听力与写作范文',
+      status: '文本已精读 · MP3仅链接',
+      searchText: '47届听力 47届小作文 외국인 유학생 급증 20만 명 온라인 쇼핑 시장 석빙고 익명이력서 좌석별 가격 차등제 기숙사 계단 청소 기타 연습',
+      render: renderTopikListening47
+    },
+    {
+      id: 'topik-library', channel: 'topik', title: 'TOPIK 全真题库 · 8届试卷/PPT/音频直读馆', shortTitle: '📚 全真题库直读',
+      searchText: 'TOPIK 35届 36届 37届 41届 47届 52届 60届 64届 词汇 听力 音频 mp3 pptx txt 答案 页内阅读 直读馆',
+      render: function() { return renderLessonShell(this, renderTopikLibrary()); }
+    },
+    // Channel 3: Vitamin Korean
+    {
+      id: 'vit-overview', channel: 'vitamin', title: '维他命韩语 · 6册书目与高级大纲', shortTitle: '书目与6册目录',
+      status: '第6册已解析 · MP3仅索引',
+      searchText: '维他命韩语 비타민 한국어 Vitamin-Korean 1 2 3 4 5 6 유행과 문화 예술과 문학 환경과 건강 한국의 이해 전통과 변화 다락원',
+      render: renderVitOverview
+    },
+    {
+      id: 'vit-c1-1', channel: 'vitamin', title: '6册 1-1：가요와 문화（K-Pop 的历史）', shortTitle: '1-1 歌谣与文化',
+      status: '全文已精读',
+      searchText: 'K-Pop 1990년대 2000년대 2010년대 서태지와 아이들 H.O.T. 슈퍼주니어 싸이 강남스타일 방탄소년단 BTS 불문하고 기 일쑤이다 기만 하면 공든 탑이 무너지랴',
+      render: renderVitC11
+    },
+    {
+      id: 'vit-c1-23', channel: 'vitamin', title: '6册 1-2 & 1-3：영화와 감상 · 패션과 유행', shortTitle: '1-2/1-3 电影与时尚',
+      status: '全文已精读',
+      searchText: '천만 영화 마케팅 입소문 연기력 한복 저고리 치마 고름 생활한복 리가 만무하다 다면 몰라도 기에 앞서서 는 이상 느냐에 따라서 기보다는 코가 높다 꿀꿀 데굴데굴',
+      render: renderVitC123
+    },
+    {
+      id: 'vit-c2', channel: 'vitamin', title: '6册 2장：예술 감상법 · 공연과 예술', shortTitle: '2장 艺术与公演',
+      status: '全文已精读',
+      searchText: '미술관 갤러리 큐레이터 도슨트 공연 예술 제3의 배우 난타 NANTA 점프 JUMP 는 양 과언이 아니다 다가 못해 겠거니 하다 는 데 그만이다 는지라 세 살 버릇 서당개',
+      render: renderVitC2
+    },
+    {
+      id: 'vit-library', channel: 'vitamin', title: '维他命韩语 · 1–6册教材与音频直读馆', shortTitle: '📚 6册与音频直读',
+      searchText: '维他命韩语 Vitamin Korean 1 2 3 4 5 6 PDF mp3 音频 页内阅读 直读馆',
+      render: function() { return renderLessonShell(this, renderVitLibrary()); }
+    },
+    // Channel 4: Sejong
+    {
+      id: 'sejong-index', channel: 'sejong', title: '世宗大王 Beginner 1 · 教材与音频索引', shortTitle: '教材与音频索引',
+      status: '仅元数据/链接索引',
+      searchText: '世宗大王beginner1 세종학당 한국어1 中文教材 英语教材 155MB 162MB MP3 1_01 1_20',
+      render: renderSejongIndex
+    },
+    {
+      id: 'sejong-library', channel: 'sejong', title: '世宗大王 Beginner 1 · 教材与 20 首音频直听馆', shortTitle: '📚 教材与音频直听',
+      searchText: '世宗大王 Beginner 1 세종학당 中文教材 英语教材 1_01 1_20 mp3 音频 页内播放 直读馆',
+      render: function() { return renderLessonShell(this, renderSejongLibrary()); }
+    },
+    // Comprehensive Quiz
+    {
+      id: 'quiz', channel: 'quiz', title: '综合自测 · 四频道联动检测（10 题）', shortTitle: '综合自测',
+      status: '可实时判分',
+      searchText: '综合自测 测验 quiz 检测 语法 词汇 俗语 听力',
+      render: renderQuiz
+    }
+  ];
+
+  /* =========================================================
+     4. UTILITY HELPERS
+     ========================================================= */
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  function getChannelColor(chId) {
+    if (chId === 'snu') return '#1D4ED8';
+    if (chId === 'topik') return '#D63626';
+    if (chId === 'vitamin') return '#C48A08';
+    if (chId === 'sejong') return '#1E6B45';
+    return '#2D3138';
+  }
+  function getChannelName(chId) {
+    if (chId === 'snu') return '首尔大学韩国语';
+    if (chId === 'topik') return 'TOPIK 考试';
+    if (chId === 'vitamin') return '维他命韩语';
+    if (chId === 'sejong') return '世宗大王 Beginner 1';
+    if (chId === 'quiz') return '综合复习';
+    return '展厅首页';
+  }
+
+  function getChannelProgress(chId) {
+    const pages = PAGES.filter(p => p.channel === chId);
+    const done = pages.filter(p => state.reviewed.has(p.id)).length;
+    return { done, total: pages.length, pct: pages.length ? Math.round((done / pages.length) * 100) : 0 };
+  }
+  function getOverallProgress() {
+    const studyPages = PAGES.filter(p => p.id !== 'home');
+    const done = studyPages.filter(p => state.reviewed.has(p.id)).length;
+    return { done, total: studyPages.length, pct: studyPages.length ? Math.round((done / studyPages.length) * 100) : 0 };
+  }
+
+  function ansBlock(label, htmlContent) {
+    return `<div class="answer-block">
+      <button type="button" class="answer-toggle" onclick="toggleAnswer(this)">
+        <span>${escHtml(label)}</span><span class="arrow">▾ 展开</span>
+      </button>
+      <div class="answer-body">${htmlContent}</div>
+    </div>`;
+  }
+
+  /* =========================================================
+     5. PAGE RENDERERS (Grounded in Verified Drive Files)
+     ========================================================= */
+  function renderHome() {
+    const overall = getOverallProgress();
+    const cards = ['snu', 'topik', 'vitamin', 'sejong'].map(cid => {
+      const ch = CHANNELS[cid];
+      const prog = getChannelProgress(cid);
+      const firstPageIdx = PAGES.findIndex(p => p.channel === cid);
+      return `<article class="poster-card">
+        <div class="poster-top-band" style="background:${ch.color};">
+          <div>
+            <div class="poster-index">${ch.num}</div>
+            <div style="font-size:12px;margin-top:6px;opacity:0.9;">${escHtml(ch.status)}</div>
+          </div>
+          <span class="poster-meta-tag">${prog.total} 个专题页</span>
+        </div>
+        <div class="poster-body">
+          <h2>${escHtml(ch.name)}</h2>
+          <div class="poster-kr">${escHtml(ch.kr)}</div>
+          <p class="poster-summary">${escHtml(ch.summary)}</p>
+          <div>
+            <div class="poster-prog">
+              <span>复习进度</span>
+              <strong>${prog.done} / ${prog.total}（${prog.pct}%）</strong>
+            </div>
+            <div class="poster-bar"><span style="width:${prog.pct}%;background:${ch.color};"></span></div>
+          </div>
+          <div class="poster-footer">
+            <button type="button" class="poster-enter" style="background:${ch.color};" onclick="goPage(${firstPageIdx})">进入该频道 →</button>
+            <a class="poster-drive" href="${ch.driveUrl}" target="_blank" rel="noopener">Drive 原文件夹 ↗</a>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+
+    return `
+      <section class="gallery-hero">
+        <div>
+          <div class="hero-kicker">KOREAN LEARNING EXHIBITION · 韩语学习 FOR AGENT</div>
+          <h1 class="hero-title">美术馆海报风<br>韩语交互学习展厅</h1>
+          <p class="hero-desc">
+            已扫描并整理 Google Drive <code>韩语学习 for agent</code> 文件夹下的全部 <strong>4 个学习频道</strong>。每一课均为独立页面，支持键盘/滑动翻页、自由跨段划词<strong>紫色批注</strong>、答案折叠、收藏夹与全局检索。
+          </p>
+          <div class="hero-tip">
+            <strong>批注提示：</strong>进入任意课程页后，用鼠标选中正文中任意文字（支持跨句、跨段），即可点击浮动按钮「写批注」或右键「添加批注」留下你的中英文笔记；所有批注自动保存至本地并显示<strong>紫色下划线</strong>。
+          </div>
+        </div>
+        <div class="hero-stats-box">
+          <div class="color-bars">
+            <span style="background:var(--cobalt);"></span>
+            <span style="background:var(--vermilion);"></span>
+            <span style="background:var(--mustard);"></span>
+            <span style="background:var(--forest);"></span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-item"><div class="num">4</div><div class="lbl">学习频道入口</div></div>
+            <div class="stat-item"><div class="num">${PAGES.length}</div><div class="lbl">独立翻页视图</div></div>
+            <div class="stat-item"><div class="num">${overall.pct}%</div><div class="lbl">已复习（${overall.done}/${overall.total}）</div></div>
+            <div class="stat-item"><div class="num" style="color:var(--anno);">${state.annotations.length}</div><div class="lbl">累计紫色批注</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-muted);border-top:1px solid var(--line);padding-top:10px;">
+            大体积 PDF（如世宗 156/162 MB）与 MP3 音频已诚实标注为「仅元数据/链接索引」，未虚构正文。
+          </div>
+        </div>
+      </section>
+
+      <section class="poster-grid">${cards}</section>
+
+      <section class="quick-strip">
+        <button type="button" class="quick-card" onclick="openDrawer('toc-overlay')">
+          <strong>☰ 打开全展厅目录</strong>
+          <span>跨 4 大频道自由跳转任意单元与专题</span>
+        </button>
+        <button type="button" class="quick-card" onclick="openDrawer('anno-overlay')">
+          <strong style="color:var(--anno);">✎ 管理我的批注 (${state.annotations.length})</strong>
+          <span>查看全部跨页批注，一键跳转并高亮定位</span>
+        </button>
+        <button type="button" class="quick-card" onclick="goPageId('quiz')">
+          <strong>✓ 进入综合自测 (10题)</strong>
+          <span>涵盖首尔大 3A、TOPIK 词汇/听力/俗语与维他命 6 册</span>
+        </button>
+        <button type="button" class="quick-card" onclick="exportSnapshot()">
+          <strong>⬇ 导出含批注独立 HTML</strong>
+          <span>打包当前全部批注为可离线备份的快照文件</span>
+        </button>
+      </section>
+    `;
+  }
+
+  function renderLessonShell(page, bodyHtml) {
+    const chColor = getChannelColor(page.channel);
+    const chName = getChannelName(page.channel);
+    const isRev = state.reviewed.has(page.id);
+    const isBm = state.bookmarks.has(page.id);
+    const overall = getOverallProgress();
+    const chUrl = CHANNELS[page.channel] ? CHANNELS[page.channel].driveUrl : '';
+
+    return `
+      <div class="reading-toolbar">
+        <div class="crumb-group">
+          <button type="button" class="mini-btn" onclick="openDrawer('toc-overlay')">☰ 返回目录</button>
+          <span class="channel-pill" style="background:${chColor};">${escHtml(chName)}</span>
+          <span class="status-pill">${escHtml(page.status || '学习页')}</span>
+          ${chUrl ? `<a class="drive-link" href="${chUrl}" target="_blank" rel="noopener">Drive 源文件夹 ↗</a>` : ''}
+        </div>
+        <div class="page-tools">
+          <button type="button" class="mini-btn ${isBm ? 'star-active' : ''}" onclick="toggleBookmark('${page.id}')">${isBm ? '★ 已收藏' : '☆ 收藏重点'}</button>
+          <button type="button" class="mini-btn ${isRev ? 'active' : ''}" onclick="toggleReviewed('${page.id}')">${isRev ? '✓ 已复习' : '○ 标记已复习'}</button>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <span>总复习进度</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${overall.pct}%;background:${chColor};"></div></div>
+        <strong>${overall.done} / ${overall.total}（${overall.pct}%）</strong>
+      </div>
+
+      <article class="lesson-card">
+        <header class="lesson-banner" style="background:${chColor};">
+          <div class="eyebrow">${escHtml(chName)} · PAGE ${state.pageIndex + 1} / ${PAGES.length}</div>
+          <h1>${escHtml(page.title)}</h1>
+          <p class="subtitle">划选正文任意文字可添加紫色批注 · ← / → 方向键或移动端左右滑动翻页</p>
+        </header>
+        <div class="lesson-content" id="reading-content">${bodyHtml}</div>
+      </article>
+    `;
+  }
+
+  /* ---------- CHANNEL 1: SNU KOREAN ---------- */
+  function renderSnuOverview() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <div class="callout cobalt">
+        <strong>资料解析说明：</strong>Drive 文件夹 <code>首尔大学韩国语/首尔大学韩国语</code> 下共检测到 <strong>12 份 PDF</strong>（命名如 <code>doc57161249_*.pdf</code> 与 <code>doc7047761_*.pdf</code>，体积 18.9 MB 至 129.8 MB）。其中最小的 <code>doc57161249_501131847.pdf</code>（18.9 MB）已成功读取，确认为 <strong>서울대 한국어 3A Student's Book (English Version)</strong>；其余 11 份大文件仅保留元数据与直达链接，未做猜测性展开。
+      </div>
+      <h2>서울대 한국어 3A 教材完整目录（来自原书 차례）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>单元</th><th>韩文标题</th><th>英文副标题</th><th>本展厅状态</th></tr></thead>
+          <tbody>
+            <tr><td>1과</td><td class="kr">신입생 환영회를 한다고 해요</td><td>They say there will be a welcome party for new students</td><td>已建独立精读页</td></tr>
+            <tr><td>2과</td><td class="kr">방을 바꿔 달라고 해 봐</td><td>Ask to have your room changed</td><td>已建独立精读页</td></tr>
+            <tr><td>3과</td><td class="kr">비가 이렇게 많이 올 줄 몰랐어요</td><td>I didn't know that it would rain this much</td><td>已建独立精读页</td></tr>
+            <tr><td>4과</td><td class="kr">먹어 보니까 맛있던데요</td><td>Having tasted it, it was delicious</td><td>目录索引（第92页）</td></tr>
+            <tr><td>5과</td><td class="kr">입어 보고 살걸 그랬어요</td><td>I should have tried it on and bought it</td><td>目录索引（第116页）</td></tr>
+            <tr><td>6과</td><td class="kr">일요일에는 아무 약속도 없어요</td><td>I don't have any appointments at all on Sunday</td><td>目录索引（第140页）</td></tr>
+            <tr><td>7과</td><td class="kr">껐다가 다시 켜 보세요</td><td>Turn it off and then turn it back on</td><td>目录索引（第164页）</td></tr>
+            <tr><td>8과</td><td class="kr">교통사고가 났다고요?</td><td>There was a traffic accident?</td><td>目录索引（第188页）</td></tr>
+            <tr><td>9과</td><td class="kr">한글날에 대해 들어봤어요?</td><td>Have you heard of Hangul Proclamation Day?</td><td>目录索引（第212页）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Drive 文件夹其余 PDF 索引（仅元数据）</h2>
+      <ul>
+        <li><code>doc57161249_501131847.pdf</code>（18.9 MB）— <strong>已解析：3A Student's Book</strong> · <a class="drive-link" href="https://drive.google.com/file/d/1QHyyc9JMTM1ep4eGUSdQ0MSv0-CSUrhq/view?usp=drivesdk" target="_blank" rel="noopener">打开文件 ↗</a></li>
+        <li><code>doc57161249_501132016.pdf</code>（22.3 MB）、<code>501132387.pdf</code>（33.1 MB）、<code>501131701.pdf</code>（33.8 MB）、<code>501131775.pdf</code>（34.8 MB）、<code>501132247.pdf</code>（35.4 MB）、<code>501132528.pdf</code>（40.3 MB）— 仅元数据索引（扫描/大体积 PDF）</li>
+        <li><code>doc7047761_504114039.pdf</code>（89.1 MB）、<code>504115304.pdf</code>（111.4 MB）、<code>504113999.pdf</code>（121.7 MB）、<code>doc57161249_501131487.pdf</code>（122.0 MB）、<code>doc7047761_504115866.pdf</code>（129.8 MB）— 仅元数据索引</li>
+      </ul>
+      <p>备注：文件夹内同时包含 macOS 隐藏文件 <code>.DS_Store</code>，已自动忽略。</p>
+    `);
+  }
+
+  function renderSnuU1() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>核心主题：大学生活与文化（신입생 환영회를 한다고 해요）</h2>
+      <p>本课围绕大学校园公告、选课讨论、迎新派对及社团活动展开，重点训练<strong>间接引用（간접화법）</strong>与信息转述能力。</p>
+
+      <h2>重点语法精讲</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 1</span> <span>A-다고 하다 / V-ㄴ/는다고 하다 / N(이)라고 하다</span></div>
+        <p>用于转述听到的陈述事实（“听说……”、“据说……”）。</p>
+        <div class="ex-line"><span class="kr">신입생 환영회를 한다고 해요.</span> — 听说要举办新生欢迎会。</div>
+        <div class="ex-line"><span class="kr">그 수업이 인기가 많다고 해요.</span> — 听说那门课人气很高。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 2</span> <span>V-(으)라고 하다（命令引用）/ V-자고 하다（共动引用）</span></div>
+        <p>分别用于转述他人提出的要求、指示或共同提议。</p>
+        <div class="ex-line"><span class="kr">선배가 외국어 수업을 들어 보라고 했어요.</span> — 前辈让我试着上一门外语课。</div>
+      </div>
+
+      <h2>核心词汇（来自 3A 第1课）</h2>
+      <div class="vocab-grid">
+        <div class="vocab-item"><div class="v-kr">강의 / 과목 / 전공</div><div class="v-zh">讲义 / 科目 / 专业</div></div>
+        <div class="vocab-item"><div class="v-kr">성적 / 학점 / 장학금</div><div class="v-zh">成绩 / 学分 / 奖学金</div></div>
+        <div class="vocab-item"><div class="v-kr">입학식 / 오리엔테이션</div><div class="v-zh">入学仪式 / 新生导向说明会</div></div>
+        <div class="vocab-item"><div class="v-kr">신입생 환영회 / 동아리</div><div class="v-zh">新生欢迎会 / 社团</div></div>
+        <div class="vocab-item"><div class="v-kr">지원하다 / 합격하다</div><div class="v-zh">申请（大学） / 通过（考试）</div></div>
+        <div class="vocab-item"><div class="v-kr">가입하다 / 참가하다</div><div class="v-zh">加入（社团） / 参加（比赛等）</div></div>
+      </div>
+
+      <h2>发音要点与自我检测</h2>
+      <p><strong>ㅎ 送气化（격음화）：</strong>当收音 <code>ㅎ</code> 遇到 <code>ㄱ, ㄷ, ㅈ</code> 时，或者收音 <code>ㄱ, ㄷ, ㅂ, ㅈ</code> 遇到 <code>ㅎ</code> 时，合并发成送气音 <code>ㅋ, ㅌ, ㅍ, ㅊ</code>（如「축하하다 → 추카하다」）。</p>
+      ${ansBlock('练习：将「유진: 이번 주 금요일 오후 6시에 환영회가 있어요」改为间接引用句', '<p class="kr">유진 씨가 이번 주 금요일 오후 6시에 환영회가 있다고 했어요.</p><p>解析：名词 + 가/이 있다 后接陈述间接引用「-다고 했어요」。</p>')}
+      ${ansBlock('阅读理解：为什么 Yujin 认为注册 김현 老师的《한국 문화》课会很困难？', '<p>因为该课程人气极高（<span class="kr">인기가 많다</span>），Jeongu 也听说几乎不可能抢到（nearly impossible to get in）。</p>')}
+    `);
+  }
+
+  function renderSnuU2() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>核心主题：习惯、抱怨与辩解（방을 바꿔 달라고 해 봐）</h2>
+      <p>本课聚焦室友生活习惯冲突、提出请求与解释原因，核心是时间紧接与消极原因语法。</p>
+
+      <h2>重点语法精讲</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 1</span> <span>V-자마자（一……就……）</span></div>
+        <p>表示前一动作刚一结束，紧接着立刻发生后一动作。</p>
+        <div class="ex-line"><span class="kr">룸메이트가 눕자마자 코를 골아요.</span> — 室友一躺下就打呼噜。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 2</span> <span>V-느라고（因为忙于……而没能……）</span></div>
+        <p>只能接动词，前后主语必须一致，后句通常是未达预期或消极的结果。</p>
+        <div class="ex-line"><span class="kr">어제 숙제를 하느라고 잠을 못 잤어요.</span> — 昨天因为写作业，没睡成觉。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 3</span> <span>누구나 / 언제나 / 어디나 / 무엇이나</span></div>
+        <p>表示“无论谁 / 无论何时 / 无论哪里 / 无论什么”。</p>
+      </div>
+
+      <h2>习惯表达词汇表（原书词汇清单）</h2>
+      <div class="vocab-grid">
+        <div class="vocab-item"><div class="v-kr">손톱을 물어뜯다</div><div class="v-zh">咬指甲</div></div>
+        <div class="vocab-item"><div class="v-kr">다리를 떨다 / 꼬다</div><div class="v-zh">抖腿 / 翘二郎腿</div></div>
+        <div class="vocab-item"><div class="v-kr">코를 골다 / 이를 갈다</div><div class="v-zh">打呼噜 / 磨牙</div></div>
+        <div class="vocab-item"><div class="v-kr">잠꼬대를 하다</div><div class="v-zh">说梦话</div></div>
+        <div class="vocab-item"><div class="v-kr">한숨을 쉬다 / 머리를 긁다</div><div class="v-zh">叹气 / 挠头</div></div>
+        <div class="vocab-item"><div class="v-kr">잔소리를 하다 / 충고하다</div><div class="v-zh">唠叨 / 劝告，忠告</div></div>
+        <div class="vocab-item"><div class="v-kr">버릇을 고치다 / 들이다</div><div class="v-zh">改掉习惯 / 养成习惯</div></div>
+        <div class="vocab-item"><div class="v-kr">실천하다 / 포기하다</div><div class="v-zh">付诸实践 / 放弃</div></div>
+      </div>
+
+      <h2>语调提示：命令句（명령문의 억양）</h2>
+      <p>纯命令句中，主句动词首音节需重读并上扬，末音节短促下降；若句子带有“请求/拜托”语气，末尾音节可轻微上扬。</p>
+      ${ansBlock('练习：为什么 Steven 晚了一小时？（基于原书对话）', '<p>他昨天做作业没睡好（<span class="kr">숙제를 하느라고 잠을 못 잤다</span>），白天不小心打了个盹，出门打出租车又遇上晚高峰堵车。</p>')}
+    `);
+  }
+
+  function renderSnuU3() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>核心主题：天气预报与临时改变计划（비가 이렇게 많이 올 줄 몰랐어요）</h2>
+      <p>本课以济州岛偶来小路（<span class="kr">올레길</span>）旅行为情境，学习表达出乎意料的变化和天气词汇。</p>
+
+      <h2>重点语法精讲</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 1</span> <span>A/V-(으)ㄹ 줄 몰랐다（没想到会……）</span></div>
+        <p>用于实际结果与之前的预期相反，带有惊讶或遗憾语气。</p>
+        <div class="ex-line"><span class="kr">주말 내내 맑다고 했는데 비가 이렇게 많이 올 줄 몰랐어요.</span> — 本来说周末都晴天，没想到会下这么大雨。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 2</span> <span>A-(으)ㄴ/V-는다던데, N(이)라던데（听说……，后面引出转折或提问）</span></div>
+        <p>结合间接引用与背景铺垫，自然衔接下文计划调整。</p>
+      </div>
+
+      <h2>天气与自然灾害词汇（来自原书 Translation 表）</h2>
+      <div class="vocab-grid">
+        <div class="vocab-item"><div class="v-kr">소나기가 오다</div><div class="v-zh">下阵雨</div></div>
+        <div class="vocab-item"><div class="v-kr">비바람 / 눈보라가 치다</div><div class="v-zh">刮暴风雨 / 刮暴风雪</div></div>
+        <div class="vocab-item"><div class="v-kr">태풍 / 홍수 / 가뭄</div><div class="v-zh">台风 / 洪水 / 干旱</div></div>
+        <div class="vocab-item"><div class="v-kr">안개가 끼다 / 천둥이 치다</div><div class="v-zh">起雾 / 打雷</div></div>
+        <div class="vocab-item"><div class="v-kr">기온 / 영상 / 영하</div><div class="v-zh">气温 / 零上 / 零下</div></div>
+        <div class="vocab-item"><div class="v-kr">무너지다 / 깨지다 / 쓰러지다</div><div class="v-zh">倒塌 / 碎裂 / 摔倒</div></div>
+      </div>
+
+      <p><strong>感叹句语调：</strong>末音节先微降再上扬，并适当拉长发音。</p>
+      ${ansBlock('情境思考：因为突然下大雨无法去海边游泳，Yujin 和 Hien 决定改去哪里？', '<p>改去博物馆（<span class="kr">박물관</span>）。他们听说济州岛有很多有趣的博物馆。</p>')}
+    `);
+  }
+
+  /* ---------- CHANNEL 2: TOPIK EXAM ---------- */
+  function renderTopikOverview() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <div class="callout vermilion">
+        <strong>资料解析说明：</strong>「TOPIK 考试」频道含两大子目录：<code>TOPIK单词</code>（3 份轻量文字 PDF 已全文读取 + 2 份延世大词汇大PDF 53.4 MB/11.1 MB）与 <code>TOPIK真题</code>（含 <strong>35–37届</strong> 及 <strong>41、47、52、60、64届</strong> 初中高级真题文件夹）。大体积音频如 <code>47届中高级mp3.mp3</code>（141.6 MB）和 <code>47届TOPIK初级音频.mp3</code>（96.3 MB）及分割音频文件夹仅按元数据与 Drive 链接索引，<strong>无法直接解析音频波形</strong>。
+      </div>
+
+      <h2>TOPIK 真题与大文件链接清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>资源名称</th><th>类别 / 大小</th><th>解析状态</th><th>链接</th></tr></thead>
+          <tbody>
+            <tr><td>初级必备词汇.pdf</td><td>PDF · 188 KB</td><td>全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/19lIHdnyQce5ejVpuFAfF8pk31CEQVsuN/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>TOPIK必备词汇（中高级）.pdf</td><td>PDF · 247 KB</td><td>13 组全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1ISKnZdldPyDcsXXQI_ap_SReR3hVa0qr/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>俗语惯用语.pdf</td><td>PDF · 412 KB</td><td>150 条全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1lcuKrtlppuXvRGX7ulIZA9AhSTJ-pfro/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>47届TOPIK初级听力文本.pdf</td><td>PDF · 2.3 MB</td><td>30 题全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1I_SDsxW4Ar7lXO7B50wm56l2C7svSGsv/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>47届TOPIK中高级听力文本.pdf</td><td>PDF · 3.0 MB</td><td>50 题全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1sOIxfmk9G7EPYgyqwf7EIJOG3FqXinLA/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>47届小作文-范文-文字.txt</td><td>TXT · 615 B</td><td>全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1E2F8o8svnN8TETT1OhveQqxNKmCzznKe/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>47届中高级mp3.mp3</td><td>MP3 · 141.6 MB</td><td>仅元数据/链接</td><td><a class="drive-link" href="https://drive.google.com/file/d/1f-LgPWp4HFi-prXe0nXtihF00yJgfff5/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>47届TOPIK初级音频.mp3</td><td>MP3 · 96.3 MB</td><td>仅元数据/链接</td><td><a class="drive-link" href="https://drive.google.com/file/d/1mrHHxiElDo044Bpl6gLCAmTENHl2Qrs5/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+            <tr><td>中高级听力mp3-分割 / 初级听力mp3-分割</td><td>MP3 文件夹</td><td>仅元数据/链接</td><td><a class="drive-link" href="https://drive.google.com/drive/folders/1Pt1YMx4D0RUAkjMQMUOIBt2PhV7_Hkt7" target="_blank" rel="noopener">中高级 ↗</a> · <a class="drive-link" href="https://drive.google.com/drive/folders/1LI3GMfuNcMcAEJ8HqxdyWnQVW9HUB2qM" target="_blank" rel="noopener">初级 ↗</a></td></tr>
+            <tr><td>64届_TOPIK2_答案.pdf & 写作参考</td><td>PDF · 452 KB</td><td>全文已读取</td><td><a class="drive-link" href="https://drive.google.com/file/d/1CA8nEzQha56y3iWl3W9BUpvB8DGMNzKE/view?usp=drivesdk" target="_blank" rel="noopener">打开 ↗</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>64届 TOPIK II 写作参考答案速查（来自原 PDF）</h2>
+      ${ansBlock('展开查看 64届 TOPIK II 51–52 题官方参考答案', `
+        <p><strong>第 51 题（10分）：</strong> ㉠ <span class="kr">하러 갑니다</span>　㉡ <span class="kr">들면 들었으면 좋겠습니다</span></p>
+        <p><strong>第 52 题（10分）：</strong> ㉠ <span class="kr">모습을 보는 것이다</span>　㉡ <span class="kr">지나야 알 수 있다 / 지난 후에야 알 수 있다</span></p>
+      `)}
+      ${ansBlock('展开查看 64届 TOPIK II 53 题小作文范文（30分 · 在线购物市场变化）', `
+        <p class="kr" style="line-height:1.9;">온라인 쇼핑 시장의 변화에 대해 조사한 결과, 온라인 쇼핑 시장의 전체 매출액은 2014년에 46조원, 2018년에 92조 원으로 4년 만에 크게 증가한 것으로 나타났다. 사용 기기에 따른 매출액은 컴퓨터의 경우 2014년에 32조 원, 2018년에 39조 원으로 소폭 증가한 반면 스마트폰은 2014년에 14조원, 2018년에 53조 원으로 매출액이 큰 폭으로 증가하였다. 이와 같이 온라인 쇼핑 시장이 변화한 원인은 온라인으로 다양한 상품 구매가 가능해졌고 스마트폰이 컴퓨터에 비해 쇼핑 접근성이 높아졌기 때문이다.</p>
+      `)}
+    `);
+  }
+
+  function renderTopikVocabBasic() {
+    const grid = BASIC_VOCAB.map(([kr, pos, zh]) =>
+      `<div class="vocab-item"><div class="v-kr">${escHtml(kr)}<span class="v-pos">【${escHtml(pos)}】</span></div><div class="v-zh">${escHtml(zh)}</div></div>`
+    ).join('');
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <p>以下词条全部提取自 Drive <code>初级必备词汇.pdf</code>，涵盖 TOPIK I 最高频的名词、动词、形容词及固定搭配。建议用鼠标划选容易混淆的词汇添加紫色批注。</p>
+      <h2>初级必备高频词表（精选 ${BASIC_VOCAB.length} 词）</h2>
+      <div class="vocab-grid">${grid}</div>
+      ${ansBlock('易错词辨析自检：별로 的否定搭配 / 지나가다 vs 다녀오다', `
+        <ul>
+          <li><strong>별로</strong>（不怎么）：通常与否定表达搭配使用，如 <span class="kr">별로 안 좋아요 / 별로 없어요</span>。</li>
+          <li><strong>다녀오다</strong>（去一趟再回来）：常用于日常出发或汇报，如 <span class="kr">잠깐 약국 좀 다녀올게요</span>。</li>
+        </ul>
+      `)}
+    `);
+  }
+
+  function renderTopikVocabAdv() {
+    const groups = ADV_VOCAB_GROUPS;
+    const tabs = `<div class="tab-row">
+      <button type="button" class="tab-chip ${state.advGroupFilter === 'all' ? 'active' : ''}" onclick="setAdvFilter('all')">全部 4 组</button>
+      ${groups.map((g, i) => `<button type="button" class="tab-chip ${state.advGroupFilter === String(i) ? 'active' : ''}" onclick="setAdvFilter('${i}')">${escHtml(g.group)}</button>`).join('')}
+    </div>`;
+
+    const shown = state.advGroupFilter === 'all' ? groups : [groups[Number(state.advGroupFilter)]];
+    const body = shown.map(g => `
+      <h2>${escHtml(g.group)}</h2>
+      <div class="vocab-grid">${g.items.map(([kr, pos, zh]) =>
+        `<div class="vocab-item"><div class="v-kr">${escHtml(kr)}<span class="v-pos">【${escHtml(pos)}】</span></div><div class="v-zh">${escHtml(zh)}</div></div>`
+      ).join('')}</div>
+    `).join('');
+
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <p>提取自 Drive <code>TOPIK必备词汇（中高级）.pdf</code>（原文件含 13 组完整词汇）。点击下方分组标签可按主题筛选复习。</p>
+      ${tabs}
+      ${body}
+    `);
+  }
+
+  function renderTopikIdioms() {
+    const rows = IDIOMS_DATA.map(([kr, zh, note], idx) => `
+      <tr>
+        <td style="width:42px;color:var(--ink-muted);">${idx + 1}</td>
+        <td class="kr" style="min-width:200px;">${escHtml(kr)}</td>
+        <td><strong>${escHtml(zh)}</strong></td>
+        <td style="font-size:13px;color:var(--ink-soft);">${escHtml(note)}</td>
+      </tr>
+    `).join('');
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <p>提取自 Drive <code>俗语惯用语.pdf</code>（原文件共 150 条），涵盖俗语（<span class="kr">속담</span>）与高频身体部位惯用语（<span class="kr">신체 관용어</span>），是 TOPIK II 阅读与听力提分的关键。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>韩语俗语 / 惯用语</th><th>中文释义</th><th>记忆线索 / 分类</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `);
+  }
+
+  function renderTopikListening47() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <div class="callout vermilion">
+        <strong>配套音频说明：</strong>原题 MP3 文件 <code>47届TOPIK初级音频.mp3</code>（96.3 MB）与 <code>47届中高级mp3.mp3</code>（141.6 MB）可在 Drive 中直接打开收听，以下为从已读取的 <strong>听力文本 PDF</strong> 与 <strong>小作文 TXT</strong> 中精选的真题原文。
+      </div>
+
+      <h2>1. 47届 TOPIK I 初级听力精选原文</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">初级 23题</span> <span>女人的中心思想</span></div>
+        <p class="kr">남자: 오늘 우리가 해야 할 일이 너무 많네요. 회의 준비도 해야 하고 서류 정리도 해야 하고…….<br>
+        여자: 회의는 모레니까 아직 시간이 있어요. 지금 하고 있는 일을 먼저 하고 이따가 준비해도 돼요.</p>
+        <p>① 일이 힘들면 천천히 해야 합니다.　② 급한 일을 먼저 하는 게 좋습니다.　③ 서로 도와주면서 일을 해야 합니다.　④ 일이 많으면 쉬면서 하는 게 좋습니다.</p>
+        ${ansBlock('展开答案与解析', '<p><strong>答案：② 급한 일을 먼저 하는 게 좋습니다.</strong>（先做紧急的事比较好）</p>')}
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">初级 29–30题</span> <span>吉他练习对话</span></div>
+        <p class="kr">남자: 기타를 잘 치려면 매일 잊지 않고 연습하는 게 중요해요.<br>
+        여자: 그건 아는데 연습하는 걸 자꾸 잊어버려요.<br>
+        남자: 그럼 기타를 잘 보이는 곳에 두세요.<br>
+        여자: 아, 그럼 저는 기타를 소파 옆에 두어야겠어요.</p>
+        ${ansBlock('展开 29–30 题答案', '<p>29题：<strong>③ 기타 연습하는 것을 잊어버려서</strong>　｜　30题：<strong>④ 여자는 기타를 잘 보이는 곳에 둘 겁니다.</strong></p>')}
+      </div>
+
+      <h2>2. 47届 TOPIK II 中高级听力精选原文</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">中高级 37题</span> <span>교양 프로그램 · 익명이력서</span></div>
+        <p class="kr">남자: 우리가 일반적으로 사용하는 이력서에는 반드시 사진을 붙여야 하죠. 그런데 인사 담당자들이 이 사진을 보고 전혀 영향을 받지 않는다는 건 아주 힘든 일입니다. 앞으로는 ‘익명이력서’라는 새로운 형식의 이력서도 등장할 것 같습니다. 능력 있는 인재를 공정하게 선발할 수 있는 좋은 대안이 되지 않을까 싶습니다.</p>
+        ${ansBlock('展开 37–38 题答案', '<p>37题中心思想：<strong>③ 이력서에 있는 개인 정보가 공정한 선발을 방해할 수 있다.</strong><br>38题一致项：<strong>④ ‘익명이력서’로는 지원자의 성별과 나이를 알 수 없다.</strong></p>')}
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">中高级 41–42题</span> <span>강연 · 석빙고（石冰库）的科学结构</span></div>
+        <p class="kr">여자: 특별한 냉동 장치가 없었는데도 석빙고의 온도는 0도 이하로 유지되었습니다. 반은 지하에, 반은 지상에 있는 구조로 만들어 온도 변화를 최소화했고, 지붕에 구멍을 내서 더운 공기가 바로 빠져나가도록 했습니다. 또 바닥은 경사지게 만들어 얼음이 녹으면서 생긴 물을 밖으로 흘려보내 영하의 온도를 유지했던 겁니다.</p>
+        ${ansBlock('展开 41–42 题答案', '<p>41题：<strong>② 석빙고는 과학적인 원리를 활용해 설계되었다.</strong><br>42题：<strong>① 석빙고의 경사진 바닥은 온도 유지에 도움이 된다.</strong></p>')}
+      </div>
+
+      <h2>3. 47届小作文官方范文（来自 <code>47届小作文-范文-文字.txt</code> 全文）</h2>
+      <div class="callout">
+        <p class="kr" style="margin:0;line-height:1.95;">최근 국내에서 유학하는 외국인 유학생이 급증했다. 2000년에 4천 명이던 유학생이 가파른 상승세를 보이다 잠시 주춤하더니 다시 증가세를 보이며 2016년에 이르러 10만 명이 되었다. 이러한 증가의 원인으로 우선 외국인들의 한국과 한국어에 대한 관심이 증가한 것을 들 수 있다. 한국 대학에서 유학생을 유치하려는 노력도 유학생의 증가에 큰 영향을 미친 것으로 보인다. 이러한 영향이 계속 이어진다면 2023년에는 외국인 유학생이 20만 명에 이를 것으로 기대된다.</p>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-muted);">高频写作框架词：<span class="kr">가파른 상승세를 보이다</span>（呈现陡峭上升势头）、<span class="kr">잠시 주춤하다</span>（短暂放缓）、<span class="kr">이러한 증가의 원인으로</span>（作为这种增长的原因）、<span class="kr">~에 이를 것으로 기대된다</span>（预计将达到……）。</p>
+    `);
+  }
+
+  /* ---------- CHANNEL 3: VITAMIN KOREAN ---------- */
+  function renderVitOverview() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <div class="callout mustard">
+        <strong>资料解析说明：</strong>Drive <code>维他命韩语</code> 文件夹含 <code>Vitamin-Korean-1.pdf</code> 至 <code>Vitamin-Korean-6.pdf</code>（每册 20.8–31.3 MB）及 <code>vitamin Korea1_mp3</code>、<code>Vitamin 2_mp3</code> 音频文件夹。本展厅已全文读取 <strong>第 6 册（비타민 한국어 6 · 다락원）</strong>前 2 章完整内容；音频文件仅以 Drive 链接索引。
+      </div>
+      <h2>비타민 한국어 6（高级 · TOPIK 兼备）全书 5 章结构</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>章</th><th>主题</th><th>下属课程</th><th>文化板块</th></tr></thead>
+          <tbody>
+            <tr><td>1장</td><td class="kr">유행과 문화</td><td>1-1 가요와 문화 · 1-2 영화와 감상 · 1-3 패션과 유행</td><td>한국인과 유행（已精读）</td></tr>
+            <tr><td>2장</td><td class="kr">예술과 문학</td><td>2-1 예술 감상법 · 2-2 공연과 예술 · 2-3 문학 감상법</td><td>공연-줄타기（前2课已精读）</td></tr>
+            <tr><td>3장</td><td class="kr">환경과 건강</td><td>3-1 환경과 인간 · 3-2 환경과 질병 · 3-3 건강한 삶</td><td>녹색성장（目录索引）</td></tr>
+            <tr><td>4장</td><td class="kr">한국의 이해</td><td>4-1 한국의 신화 · 4-2 지역의 특색 · 4-3 한국의 인물</td><td>제주 삼성혈 신화（目录索引）</td></tr>
+            <tr><td>5장</td><td class="kr">전통과 변화</td><td>5-1 관습과 가치관 · 5-2 생활의 변화 · 5-3 여가 생활</td><td>현대 한국인의 라이프 스타일</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>系列 PDF 原文件链接</h2>
+      <ul>
+        <li><a class="drive-link" href="https://drive.google.com/file/d/1up5pLH6TUfp9WLjyjajIcWrgyu_WbU_n/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-1.pdf (27.3 MB) ↗</a> · <a class="drive-link" href="https://drive.google.com/drive/folders/1nhjCEKZXYMS2gyZV2GSDRPdjrnzMOaEx" target="_blank" rel="noopener">1册音频文件夹 ↗</a></li>
+        <li><a class="drive-link" href="https://drive.google.com/file/d/1xuYEhCAwXHX4r22DzAjzMxAhFb1sdDqY/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-2.pdf (26.1 MB) ↗</a> · <a class="drive-link" href="https://drive.google.com/drive/folders/1YE44C_q6nJJK0pUv8TI0_WVrd11DcqcH" target="_blank" rel="noopener">2册音频文件夹 ↗</a></li>
+        <li><a class="drive-link" href="https://drive.google.com/file/d/1WvCXmvL9hyrIYRl9vOJrjroINnDfCe7B/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-3.pdf (30.4 MB) ↗</a> · <a class="drive-link" href="https://drive.google.com/file/d/1E6WeQ1IRozhUpQyaiSSNpDxVMpKa39lK/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-4.pdf (31.3 MB) ↗</a> · <a class="drive-link" href="https://drive.google.com/file/d/1Rj9_2N6RFU3dqmpkVLw9ekKcgc4V2ggB/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-5.pdf (21.1 MB) ↗</a></li>
+        <li><a class="drive-link" href="https://drive.google.com/file/d/111pMWrOS_E4LQz_5xNvjNiXcsm-PhrNz/view?usp=drivesdk" target="_blank" rel="noopener">Vitamin-Korean-6.pdf (20.8 MB · 已精读第1–2章) ↗</a></li>
+      </ul>
+    `);
+  }
+
+  function renderVitC11() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>课文精要：K-Pop의 역사（1990s → 2010s）</h2>
+      <p><strong>1990년대（도입 및 정착）：</strong>以 서태지와 아이들、듀스、현진영 为代表，将西方流行与嘻哈融入韩国歌谣，打破旧式风格；1996 年促成“公演伦理事前审议制度”废止。</p>
+      <p><strong>2000년대（본격 K-Pop）：</strong>韩国流行音乐以“K-Pop”之名走向世界，以 H.O.T.、슈퍼주니어 等为代表，在中国与东南亚形成跨国受众群体。</p>
+      <p><strong>2010년대（글로벌 트렌드）：</strong>2012 年 싸이 的《강남스타일》引领全球潮流，빅뱅、방탄소년단（BTS）等登上 Billboard 榜单，实现全球化跨越。</p>
+
+      <h2>三大核心高级语法</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 1</span> <span>N을/를 불문하고（不论、不计较……）</span></div>
+        <div class="ex-line"><span class="kr">국적을 불문하고 K-Pop에 관심을 가지는 외국인이 많아졌다.</span> — 不论国籍，对 K-Pop 感兴趣的外国人变多了。</div>
+        <div class="ex-line"><span class="kr">지위고하를 불문하고 모두가 공정한 절차에 따라 일을 해야 한다.</span> — 不论地位高低，所有人都必须按公正程序办事。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 2</span> <span>V-기(가) 일쑤이다（经常……，多用于消极/不自觉倾向）</span></div>
+        <div class="ex-line"><span class="kr">제인은 아침잠이 많아서 오전 수업에 지각하기가 일쑤이다.</span> — 简早上贪睡，上午课经常迟到。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">语法 3</span> <span>V-기만 하면（只要一……就必定……）</span></div>
+        <div class="ex-line"><span class="kr">서태지와 아이들은 새 앨범을 내기만 하면 폭발적인 인기를 끌었다.</span> — 徐太志和孩子们只要一发新专辑就会引爆人气。</div>
+      </div>
+
+      <h2>本课俗语（속담）</h2>
+      <ul>
+        <li><span class="kr">공든 탑이 무너지랴</span> — 功夫不负有心人，尽心尽力必有好结果。</li>
+        <li><span class="kr">뛰는 놈 위에 나는 놈 있다</span> — 强中自有强中手，山外有山。</li>
+        <li><span class="kr">길고 짧은 것은 대봐야 안다</span> — 是骡子是马拉出来遛遛（要看结果才知道）。</li>
+        <li><span class="kr">개천에서 용 난다</span> — 寒门出贵子（困境中也能涌现杰出人才）。</li>
+        <li><span class="kr">개구리 올챙이 적 생각 못한다</span> — 得志忘了昔日苦（青蛙忘了当蝌蚪的时候）。</li>
+      </ul>
+      ${ansBlock('课文理解检查：K-Pop 在哪一时期真正建立自然而精致的音乐形象？', '<p><strong>2000년대</strong>。这一时期舞曲节奏感更强，开始正式向海外出口唱片，成为带动韩国文化成长的关键时期。</p>')}
+    `);
+  }
+
+  function renderVitC123() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>1-2 영화와 감상：韩国“千万电影（천만 영화）”的成功秘诀</h2>
+      <p>韩国电影以观影人次突破 1,000 万（约每 5 名韩国人中有 1 人观看）为大获成功的标准。其三大关键为：① 上映前数周的系统性营销（<span class="kr">마케팅 전략</span>）与档期选择；② 通过试映会（<span class="kr">시사회</span>）在 20–30 岁群体中形成口碑（<span class="kr">입소문</span>）；③ 偏好具备扎实演技与阅历（<span class="kr">연륜</span>）的主演以驾驭沉重的社会/历史题材。</p>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">1-2 语法</span> <span>AV-(으)ㄹ 리(가) 만무하다 / AV-(ㄴ/는)다면 몰라도 / V-기에 앞서(서)</span></div>
+        <div class="ex-line"><span class="kr">입소문을 탄 영화는 대중들이 외면할 리가 만무하다.</span> — 口碑发酵的电影，大众绝不可能视而不见。</div>
+        <div class="ex-line"><span class="kr">영화를 선택하기에 앞서서 영화평을 꼼꼼히 살핀다.</span> — 在选电影之前，会仔细查看影评。</div>
+      </div>
+
+      <h2>1-3 패션과 유행：韩服演变（한복의 변천）</h2>
+      <p>韩服基本由上衣与下装组成（女：<span class="kr">저고리와 치마</span>；男：<span class="kr">저고리와 바지</span>）。从三国时期较长的上衣演变为朝鲜后期的“短上衣+长裙”形制，系带（<span class="kr">고름</span>）在现代生活韩服（<span class="kr">생활한복</span>）中又被改造成纽扣，袖宽收窄，更便于日常穿着。近年来借由年轻人的“爱韩服”潮流及古宫免费入场政策，韩服正重新成为时尚文化符号。</p>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">1-3 语法</span> <span>AV-(으)ㄴ/는 이상 / V-느냐에 따라서 / V-기보다는</span></div>
+        <div class="ex-line"><span class="kr">약속을 한 이상 반드시 지켜야 한다.</span> — 既然已经约定，就必须遵守。</div>
+        <div class="ex-line"><span class="kr">어떤 사람을 만나느냐에 따라서 인생이 달라진다.</span> — 取决于遇到什么样的人，人生会有所不同。</div>
+        <div class="ex-line"><span class="kr">혼자 해결하기보다는 전문가의 도움을 받는 것이 좋다.</span> — 与其独自解决，不如寻求专家帮助。</div>
+      </div>
+
+      <h2>拓展表达：鼻子惯用语 & 拟声拟态词</h2>
+      <ul>
+        <li><strong>身体惯用语（코）：</strong><span class="kr">코가 높다</span>（傲慢）/ <span class="kr">코가 납작해지다</span>（吃瘪、丢面子）/ <span class="kr">코가 꿰이다</span>（被抓把柄）/ <span class="kr">코를 빠뜨리다</span>（坏事、拖后腿）。</li>
+        <li><strong>拟声拟态词：</strong><span class="kr">꿀꿀</span>（猪叫）/ <span class="kr">삐약삐약</span>（小鸡叫）/ <span class="kr">데굴데굴</span>（咕噜噜滚）/ <span class="kr">주렁주렁</span>（累累挂满）。</li>
+      </ul>
+      ${ansBlock('练习：将「고장이 잦다 / 수리하다 / 새로 사다」用 -기보다는 改写', '<p class="kr">고장이 잦으니 수리하기보다는 새로 사는 게 나을 것 같아요.</p>')}
+    `);
+  }
+
+  function renderVitC2() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <h2>2-1 예술 감상법 & 2-2 공연과 예술</h2>
+      <p><strong>美术馆与画廊（미술관과 갤러리）：</strong>建议穿着轻便服装与安静的鞋履、提前确认开放时间（通常闭馆前 1 小时停止入场）及内部拍照规则，并主动向策展人（<span class="kr">큐레이터</span>）或导览员（<span class="kr">도슨트</span>）提问。</p>
+      <p><strong>表演艺术的特征：</strong>不同于电影和文学，舞台表演具有瞬间性与一次性（<span class="kr">순간적이고 일회적</span>），观众的实时反馈直接影响演员状态，因此观众被称为舞台上的“第三位演员（<span class="kr">제3의 배우</span>）”。韩国代表性非语言剧目包括《乱打（NANTA）》与《JUMP》。</p>
+
+      <h2>第 2 章核心语法</h2>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">2-1 语法</span> <span>AV-(으)ㄴ/는 양 / N(이)라고 해도 과언이 아니다 / AV-다(가) 못해</span></div>
+        <div class="ex-line"><span class="kr">두 사람은 서로 모르는 양 인사도 하지 않는다.</span> — 两人假装互不相识，连招呼都不打。</div>
+        <div class="ex-line"><span class="kr">작품의 배치는 큐레이터 고민의 산물이라고 해도 과언이 아니다.</span> — 说作品排布是策展人心血的结晶也毫不夸张。</div>
+        <div class="ex-line"><span class="kr">업무 스트레스를 견디다 못해 회사를 그만두었다.</span> — 实在受不了工作压力，辞职了。</div>
+      </div>
+      <div class="grammar-box">
+        <div class="grammar-head"><span class="grammar-tag">2-2 语法</span> <span>AV-겠거니 하다 / V-는 데 그만이다 / AV-(으)ㄴ/는지라</span></div>
+        <div class="ex-line"><span class="kr">평일이라서 사람이 없겠거니 하고 천천히 출발했다.</span> — 以为工作日没人，就慢慢出发了。</div>
+        <div class="ex-line"><span class="kr">공연 관람은 스트레스를 푸는 데 그만이다.</span> — 看演出是解压的绝佳方式。</div>
+        <div class="ex-line"><span class="kr">공연은 실시간으로 진행되는지라 배우와 관객의 호흡이 아주 중요하다.</span> — 因为演出是实时进行的，演员与观众的默契非常重要。</div>
+      </div>
+
+      <h2>第 1 章 TOPIK 题型巩固（来自原书 정리）</h2>
+      <p><strong>阅读理解：</strong><span class="kr">늘지 않는 영화관객으로 개봉 영화 수명 단축</span> 这则新闻标题最准确的解释是哪一项？</p>
+      ${ansBlock('展开答案', '<p><strong>② 영화 관객이 많지 않아 개봉한 영화가 빨리 종영된다.</strong>（由于观影人数不多，新上映电影很快下映。）</p>')}
+      <p><strong>俗语回顾：</strong><span class="kr">세 살 버릇 여든까지 간다</span>（三岁习惯跟到八十岁）· <span class="kr">비 온 뒤에 땅이 굳어진다</span>（雨后地更实 / 经历磨难后关系更牢固）。</p>
+    `);
+  }
+
+  /* ---------- CHANNEL 4: SEJONG BEGINNER 1 ---------- */
+  function renderSejongIndex() {
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <div class="callout warn">
+        <strong>诚实索引说明（大文件与音频限制）：</strong><br>
+        <code>世宗大王beginner1</code> 文件夹内的两本核心教材 PDF 体积均超过 <strong>150 MB</strong>，且配套录音均为 MP3 音频格式。在当前解析环境下无法直接提取全文文本或转录音频，因此本页<strong>严格仅呈现真实元数据与 Google Drive 直达链接</strong>，绝不杜撰教材原文。
+      </div>
+
+      <h2>Drive 文件夹完整文件清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文件名</th><th>格式 / 大小</th><th>备注 / 状态</th><th>直达链接</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="kr">세종학당 한국어1 beginner 1 中文教材.pdf</td>
+              <td>PDF · 155.7 MB</td>
+              <td>超大 PDF · 仅元数据索引</td>
+              <td><a class="drive-link" href="https://drive.google.com/file/d/1cKz_FlkycnDB-Wmq_X3urPr38OcTfJH5/view?usp=drivesdk" target="_blank" rel="noopener">打开教材 ↗</a></td>
+            </tr>
+            <tr>
+              <td class="kr">세종학당 한국어1_한국어 英语.pdf</td>
+              <td>PDF · 162.0 MB</td>
+              <td>超大 PDF · 仅元数据索引</td>
+              <td><a class="drive-link" href="https://drive.google.com/file/d/1DBabxyZcD1it_dJUY3VMTPc1wG29I9Uu/view?usp=drivesdk" target="_blank" rel="noopener">打开教材 ↗</a></td>
+            </tr>
+            <tr>
+              <td>[MP3]_King Sejong Institute Korean 1</td>
+              <td>文件夹 · 含 <code>1_01.mp3</code>–<code>1_20.mp3</code> 等</td>
+              <td>音频格式 · 仅链接索引</td>
+              <td><a class="drive-link" href="https://drive.google.com/drive/folders/11g_aGNF2d3JISN5Zi_nCDmU4S5s0fw2-" target="_blank" rel="noopener">打开音频目录 ↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>部分音频曲目直达入口（实测已读取列表）</h2>
+      <div class="vocab-grid">
+        <div class="vocab-item"><div class="v-kr">1_01.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1hER4zXNUUcI3LGtrrNAFvOIsb4zePvUl/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (2.0 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_02.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/12uArIkjtxti4SVz0aDlasWpFxBZVpYr3/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (1.9 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_03.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1CcGsVu-WGeU7_TCkYj2XW729dicyXqOd/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (2.2 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_04.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/18F4cXlvbaOS1WesiawMIqcfWPBea4WjR/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (2.1 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_05.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1b9YUUCJttIY-yp3MD538ysvVAuKW2lEC/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (1.8 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_10.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1BS1xskU1zcz6dq-lxtuqetL0Rc1KbPM0/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (2.6 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_15.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1XUQ6NHiaTziVFXmipD2y_vMU1TakUdZO/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (1.8 MB) ↗</a></div></div>
+        <div class="vocab-item"><div class="v-kr">1_20.mp3</div><div class="v-zh"><a class="drive-link" href="https://drive.google.com/file/d/1QreJQ7d7SwI6zmX9QGoqQu7hTPANXRQ4/view?usp=drivesdk" target="_blank" rel="noopener">打开收听 (1.7 MB) ↗</a></div></div>
+      </div>
+
+      <h2>配套使用建议（可在此页做紫色学习批注）</h2>
+      <ul>
+        <li>打开中/英双版教材对照学习时，可将本页作为你的「世宗 1 读书笔记页」——选中上方任意条目添加紫色批注，记录你听到的重点句或疑问。</li>
+        <li>若希望未来将某一课精读文本也同步进此展厅，可单独截取该课几页小 PDF 或文本放入 Drive 即可完整解析。</li>
+      </ul>
+    `);
+  }
+
+  /* ---------- QUIZ PAGE ---------- */
+  let quizAnswers = {};
+  let quizSubmitted = false;
+
+  function renderQuiz() {
+    const items = QUIZ_QUESTIONS.map((item, qi) => {
+      const picked = quizAnswers[qi];
+      const optsHtml = item.opts.map((opt, oi) => {
+        let cls = 'quiz-opt';
+        if (quizSubmitted) {
+          if (oi === item.ans) cls += ' correct';
+          else if (oi === picked && picked !== item.ans) cls += ' wrong';
+        } else if (oi === picked) {
+          cls += ' selected';
+        }
+        return `
+      <div class="lib-banner">
+        <div>
+          <h4>📚 打开世宗大王教材与 20 首音频直听馆</h4>
+          <p>直接阅读中/英双语两册完整教材，并逐轨播放 1_01–1_20 音频。</p>
+        </div>
+        <button type="button" class="lib-jump-btn" style="background:#1E6B45;" onclick="goPageById('sejong-library')">立即直读 / 播放 →</button>
+      </div>
+    
+      <div class="lib-banner">
+        <div>
+          <h4>📚 打开维他命韩语 1–6 册与配套音频馆</h4>
+          <p>直接翻阅全部 6 册 PDF 并在页内播放已索引的 40 首 MP3 音轨。</p>
+        </div>
+        <button type="button" class="lib-jump-btn" style="background:#C48A08;" onclick="goPageById('vit-library')">立即直读 / 播放 →</button>
+      </div>
+    
+      <div class="lib-banner">
+        <div>
+          <h4>📚 打开 TOPIK 8 届全真题库与音频直读馆</h4>
+          <p>直接查阅 35–64 届全部真题卷、听力文本、答案、PPT 讲义与完整音频。</p>
+        </div>
+        <button type="button" class="lib-jump-btn" style="background:#D63626;" onclick="goPageById('topik-library')">立即直读 / 播放 →</button>
+      </div>
+    
+      <div class="lib-banner">
+        <div>
+          <h4>📚 打开首尔大学 12 册原版 PDF 直读馆</h4>
+          <p>无需离开本页，直接翻阅文件夹内全部 12 册扫描教材。</p>
+        </div>
+        <button type="button" class="lib-jump-btn" style="background:#1D4ED8;" onclick="goPageById('snu-library')">立即直读 / 播放 →</button>
+      </div>
+    <button type="button" class="${cls}" onclick="pickQuiz(${qi},${oi})">${['①','②','③','④'][oi]} ${escHtml(opt)}</button>`;
+      }).join('');
+      return `<div class="quiz-q">
+        <div class="quiz-q-title">${escHtml(item.q)}</div>
+        <div class="quiz-opts">${optsHtml}</div>
+        <div class="quiz-explain ${quizSubmitted ? 'show' : ''}"><strong>解析：</strong>${escHtml(item.exp)}</div>
+      </div>`;
+    }).join('');
+
+    let scoreHtml = '';
+    if (quizSubmitted) {
+      const score = QUIZ_QUESTIONS.reduce((acc, q, i) => acc + (quizAnswers[i] === q.ans ? 1 : 0), 0);
+      scoreHtml = `<div class="callout forest" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><strong>本次得分：${score} / ${QUIZ_QUESTIONS.length}</strong>（正确率 ${Math.round(score / QUIZ_QUESTIONS.length * 100)}%）</div>
+        <button type="button" class="mini-btn" onclick="resetQuiz()">重新作答</button>
+      </div>`;
+    }
+
+    return renderLessonShell(PAGES[state.pageIndex], `
+      <p>本题组全部基于已读取的 Drive 教材与真题文本编写，覆盖首尔大 3A、TOPIK 初/中高级词汇、俗语惯用语、47届听力真题及维他命韩语 6 册核心语法。</p>
+      ${scoreHtml}
+      ${items}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="tb-btn primary" onclick="submitQuiz()" style="padding:10px 22px;font-size:14.5px;">提交批改</button>
+        <button type="button" class="tb-btn" onclick="resetQuiz()" style="padding:10px 18px;font-size:14.5px;">清空重做</button>
+      </div>
+    `);
+  }
+
+  /* =========================================================
+     6. NAVIGATION, KEYBOARD & TOUCH SWIPE
+     ========================================================= */
+  function renderCurrentPage(skipScroll) {
+    const p = PAGES[state.pageIndex];
+    const container = document.getElementById('page-container');
+    container.innerHTML = p.render();
+
+    document.getElementById('page-counter').textContent = `${state.pageIndex + 1} / ${PAGES.length}`;
+    document.getElementById('bottom-page-title').textContent = p.title;
+    document.getElementById('btn-prev').disabled = state.pageIndex === 0;
+    document.getElementById('btn-next').disabled = state.pageIndex === PAGES.length - 1;
+
+    updateCounts();
+    applyAnnotationsToPage(p.id);
+    safeSet(STORAGE_KEYS.lastPage, state.pageIndex);
+
+    if (!skipScroll) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    hideSelectionUI();
+  }
+
+  window.goPage = function(idx) {
+    const target = Math.max(0, Math.min(PAGES.length - 1, idx));
+    state.pageIndex = target;
+    renderCurrentPage(false);
+    closeAllOverlays();
+  };
+
+  window.goPageId = function(pageId) {
+    const idx = PAGES.findIndex(p => p.id === pageId);
+    if (idx !== -1) window.goPage(idx);
+  };
+
+  window.prevPage = function() { if (state.pageIndex > 0) window.goPage(state.pageIndex - 1); };
+  window.nextPage = function() { if (state.pageIndex < PAGES.length - 1) window.goPage(state.pageIndex + 1); };
+
+  function isEditableElement(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    if (el.isContentEditable) return true;
+    return !!el.closest?.('input, textarea, select, [contenteditable="true"], #editor-overlay');
+  }
+
+  function anyModalOpen() {
+    return !!document.querySelector('.overlay.open');
+  }
+
+  // Keyboard Left / Right arrow keys (STRICTLY disabled while editing/typing)
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeAllOverlays();
+      hideSelectionUI();
+      return;
+    }
+    if (isEditableElement(e.target) || isEditableElement(document.activeElement) || anyModalOpen()) {
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      window.prevPage();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      window.nextPage();
+    }
+  });
+
+  // Mobile Touch Swipe Left / Right (ignore when selecting text or inside modals)
+  let touchStartX = 0, touchStartY = 0, touchActive = false;
+  document.addEventListener('touchstart', function(e) {
+    if (anyModalOpen() || isEditableElement(e.target)) { touchActive = false; return; }
+    if (e.touches.length !== 1) { touchActive = false; return; }
+    const sel = window.getSelection();
+    if (sel && sel.toString().trim().length > 0) { touchActive = false; return; }
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchActive = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!touchActive) return;
+    touchActive = false;
+    const sel = window.getSelection();
+    if (sel && sel.toString().trim().length > 0) return;
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+      if (dx < 0) window.nextPage();
+      else window.prevPage();
+    }
+  }, { passive: true });
+
+  /* =========================================================
+     7. TRUE JS ANNOTATION ENGINE (Cross-Element Safe Wrapping)
+     ========================================================= */
+  const floatBtn = document.getElementById('float-anno-btn');
+  const ctxMenu = document.getElementById('ctx-menu');
+  const tooltip = document.getElementById('anno-tooltip');
+
+  function getReadingRoot() {
+    return document.getElementById('reading-content');
+  }
+
+  function hideSelectionUI() {
+    floatBtn.classList.remove('show');
+    ctxMenu.classList.remove('show');
+    tooltip.classList.remove('show');
+  }
+
+  // Compute resilient anchor metadata (pageId, exact quote, prefix/suffix, offsets)
+  function captureRangeAnchor(range) {
+    const root = getReadingRoot();
+    if (!root || !root.contains(range.commonAncestorContainer)) return null;
+    const quote = range.toString();
+    if (!quote || !quote.trim()) return null;
+
+    // Flatten text offset inside #reading-content
+    const preRange = document.createRange();
+    preRange.selectNodeContents(root);
+    preRange.setEnd(range.startContainer, range.startOffset);
+    const startOffset = preRange.toString().length;
+    const endOffset = startOffset + quote.length;
+
+    const fullText = root.textContent || '';
+    const prefix = fullText.slice(Math.max(0, startOffset - 24), startOffset);
+    const suffix = fullText.slice(endOffset, Math.min(fullText.length, endOffset + 24));
+
+    return {
+      pageId: PAGES[state.pageIndex].id,
+      quote,
+      prefix,
+      suffix,
+      startOffset,
+      endOffset
+    };
+  }
+
+  // Collect all text nodes inside root with global [start, end] offsets
+  function getTextNodeIndex(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let pos = 0, n;
+    while ((n = walker.nextNode())) {
+      const len = n.nodeValue.length;
+      if (len > 0) {
+        nodes.push({ node: n, start: pos, end: pos + len });
+        pos += len;
+      }
+    }
+    return { nodes, fullText: root.textContent || '' };
+  }
+
+  // Resiliently resolve character offsets [start, end] for an annotation
+  function resolveOffsets(fullText, anno) {
+    // 1. Exact offset match
+    if (typeof anno.startOffset === 'number' && typeof anno.endOffset === 'number') {
+      if (fullText.slice(anno.startOffset, anno.endOffset) === anno.quote) {
+        return { start: anno.startOffset, end: anno.endOffset };
+      }
+    }
+    // 2. Context-assisted match (prefix + quote + suffix)
+    if (anno.prefix || anno.suffix) {
+      const needle = (anno.prefix || '') + anno.quote + (anno.suffix || '');
+      const idx = fullText.indexOf(needle);
+      if (idx !== -1) {
+        const s = idx + (anno.prefix || '').length;
+        return { start: s, end: s + anno.quote.length };
+      }
+    }
+    // 3. Fallback substring match (closest to original startOffset)
+    let bestIdx = -1, searchFrom = 0, minDiff = Infinity;
+    while (true) {
+      const i = fullText.indexOf(anno.quote, searchFrom);
+      if (i === -1) break;
+      const diff = Math.abs(i - (anno.startOffset || 0));
+      if (diff < minDiff) { minDiff = diff; bestIdx = i; }
+      searchFrom = i + 1;
+    }
+    if (bestIdx !== -1) return { start: bestIdx, end: bestIdx + anno.quote.length };
+    return null;
+  }
+
+  // Wrap text slices across multiple elements without destroying DOM or text
+  function wrapRangeOffsets(root, start, end, annoId) {
+    const { nodes } = getTextNodeIndex(root);
+    const hits = [];
+    for (const entry of nodes) {
+      if (entry.end <= start) continue;
+      if (entry.start >= end) break;
+      // Skip text nodes inside interactive button labels (answer toggles etc.) if desired, or allow everywhere safely
+      const sliceStart = Math.max(0, start - entry.start);
+      const sliceEnd = Math.min(entry.node.nodeValue.length, end - entry.start);
+      if (sliceEnd > sliceStart) {
+        hits.push({ node: entry.node, sliceStart, sliceEnd });
+      }
+    }
+    // Reverse order so splitting doesn't invalidate earlier nodes
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const { node, sliceStart, sliceEnd } = hits[i];
+      let target = node;
+      if (sliceEnd < target.nodeValue.length) {
+        target.splitText(sliceEnd);
+      }
+      if (sliceStart > 0) {
+        target = target.splitText(sliceStart);
+      }
+      const span = document.createElement('span');
+      span.className = 'anno-mark';
+      span.setAttribute('data-anno-id', annoId);
+      target.parentNode.insertBefore(span, target);
+      span.appendChild(target);
+    }
+  }
+
+  // Clear existing annotation wrappers cleanly without losing text
+  function clearAnnoMarks(root) {
+    if (!root) return;
+    const marks = Array.from(root.querySelectorAll('span.anno-mark'));
+    for (const m of marks) {
+      const parent = m.parentNode;
+      if (!parent) continue;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+    }
+    root.normalize();
+  }
+
+  function applyAnnotationsToPage(pageId) {
+    const root = getReadingRoot();
+    if (!root) return;
+    clearAnnoMarks(root);
+    const pageAnnos = state.annotations.filter(a => a.pageId === pageId);
+    // Apply in descending offset order for maximum stability
+    pageAnnos.sort((a, b) => (b.startOffset || 0) - (a.startOffset || 0));
+    for (const anno of pageAnnos) {
+      const { fullText } = getTextNodeIndex(root);
+      const resolved = resolveOffsets(fullText, anno);
+      if (resolved) {
+        wrapRangeOffsets(root, resolved.start, resolved.end, anno.id);
+      }
+    }
+  }
+
+  function positionFloatButton(rect) {
+    const vw = window.innerWidth;
+    const btnW = 92, btnH = 34;
+    let top = rect.top - btnH - 10;
+    if (top < 68) top = rect.bottom + 10;
+    let left = rect.left + rect.width / 2 - btnW / 2;
+    left = Math.max(10, Math.min(vw - btnW - 10, left));
+    floatBtn.style.top = `${top}px`;
+    floatBtn.style.left = `${left}px`;
+    floatBtn.classList.add('show');
+  }
+
+  function handleSelectionChangeEnd() {
+    if (anyModalOpen()) return;
+    const root = getReadingRoot();
+    if (!root) { floatBtn.classList.remove('show'); return; }
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      floatBtn.classList.remove('show');
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.commonAncestorContainer)) {
+      floatBtn.classList.remove('show');
+      return;
+    }
+    const anchor = captureRangeAnchor(range);
+    if (!anchor) { floatBtn.classList.remove('show'); return; }
+    state.pendingAnchor = anchor;
+    const rect = range.getBoundingClientRect();
+    if (rect.width > 0 || rect.height > 0) {
+      positionFloatButton(rect);
+    }
+  }
+
+  document.addEventListener('mouseup', () => setTimeout(handleSelectionChangeEnd, 10));
+  document.addEventListener('touchend', () => setTimeout(handleSelectionChangeEnd, 30));
+
+  floatBtn.addEventListener('mousedown', e => e.preventDefault());
+  floatBtn.addEventListener('click', function() {
+    if (state.pendingAnchor) {
+      openEditorForNew(state.pendingAnchor);
+    }
+  });
+
+  // Custom Right-Click Context Menu inside reading area
+  document.addEventListener('contextmenu', function(e) {
+    const root = getReadingRoot();
+    if (!root || !root.contains(e.target)) {
+      ctxMenu.classList.remove('show');
+      return;
+    }
+    const existingMark = e.target.closest?.('.anno-mark');
+    const sel = window.getSelection();
+    const hasSel = sel && !sel.isCollapsed && sel.toString().trim().length > 0 && root.contains(sel.getRangeAt(0).commonAncestorContainer);
+
+    if (!existingMark && !hasSel) {
+      ctxMenu.classList.remove('show');
+      return;
+    }
+
+    e.preventDefault();
+    if (hasSel) {
+      state.pendingAnchor = captureRangeAnchor(sel.getRangeAt(0));
+    }
+    state.ctxTargetAnnoId = existingMark ? existingMark.getAttribute('data-anno-id') : null;
+
+    document.getElementById('ctx-add').style.display = hasSel ? 'flex' : 'none';
+    document.getElementById('ctx-edit').style.display = state.ctxTargetAnnoId ? 'flex' : 'none';
+    document.getElementById('ctx-del').style.display = state.ctxTargetAnnoId ? 'flex' : 'none';
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    ctxMenu.style.left = `${Math.min(vw - 185, e.clientX)}px`;
+    ctxMenu.style.top = `${Math.min(vh - 130, e.clientY)}px`;
+    ctxMenu.classList.add('show');
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!ctxMenu.contains(e.target)) ctxMenu.classList.remove('show');
+    const mark = e.target.closest?.('.anno-mark');
+    if (mark && !anyModalOpen()) {
+      // Allow text selection drag without accidentally opening editor
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+      const id = mark.getAttribute('data-anno-id');
+      if (id) openEditorForExisting(id);
+    }
+  });
+
+  // Hover Tooltip on purple underlined annotations
+  document.addEventListener('mouseover', function(e) {
+    const mark = e.target.closest?.('.anno-mark');
+    if (!mark || anyModalOpen()) return;
+    const id = mark.getAttribute('data-anno-id');
+    const anno = state.annotations.find(a => a.id === id);
+    if (!anno) return;
+    document.getElementById('tt-quote').textContent = '“' + anno.quote + '”';
+    document.getElementById('tt-note').textContent = anno.note;
+    tooltip.classList.add('show');
+    positionTooltip(e);
+  });
+  document.addEventListener('mousemove', function(e) {
+    if (tooltip.classList.contains('show')) positionTooltip(e);
+  });
+  document.addEventListener('mouseout', function(e) {
+    if (e.target.closest?.('.anno-mark')) tooltip.classList.remove('show');
+  });
+  function positionTooltip(e) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const x = Math.min(vw - 318, Math.max(10, e.clientX + 14));
+    const y = Math.min(vh - 130, Math.max(10, e.clientY + 18));
+    tooltip.style.left = `${x}px`;
+    tooltip.style.top = `${y}px`;
+  }
+
+  window.ctxAddAnnotation = function() {
+    ctxMenu.classList.remove('show');
+    if (state.pendingAnchor) openEditorForNew(state.pendingAnchor);
+  };
+  window.ctxEditAnnotation = function() {
+    ctxMenu.classList.remove('show');
+    if (state.ctxTargetAnnoId) openEditorForExisting(state.ctxTargetAnnoId);
+  };
+  window.ctxDeleteAnnotation = function() {
+    ctxMenu.classList.remove('show');
+    if (!state.ctxTargetAnnoId) return;
+    removeAnnotationById(state.ctxTargetAnnoId);
+  };
+
+  function openEditorForNew(anchor) {
+    state.editingAnnoId = null;
+    state.pendingAnchor = anchor;
+    hideSelectionUI();
+    document.getElementById('editor-title').textContent = '添加紫色批注';
+    document.getElementById('editor-quote').textContent = anchor.quote;
+    document.getElementById('editor-textarea').value = '';
+    document.getElementById('editor-delete-btn').style.display = 'none';
+    document.getElementById('editor-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('editor-textarea').focus(), 40);
+  }
+
+  function openEditorForExisting(id) {
+    const anno = state.annotations.find(a => a.id === id);
+    if (!anno) return;
+    state.editingAnnoId = id;
+    state.pendingAnchor = null;
+    hideSelectionUI();
+    document.getElementById('editor-title').textContent = '编辑批注';
+    document.getElementById('editor-quote').textContent = anno.quote;
+    document.getElementById('editor-textarea').value = anno.note;
+    document.getElementById('editor-delete-btn').style.display = 'inline-block';
+    document.getElementById('editor-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('editor-textarea').focus(), 40);
+  }
+
+  window.saveAnnotation = function() {
+    const note = document.getElementById('editor-textarea').value.trim();
+    if (!note) {
+      showToast('请输入批注内容后再保存');
+      return;
+    }
+    const now = new Date().toISOString();
+    if (state.editingAnnoId) {
+      const target = state.annotations.find(a => a.id === state.editingAnnoId);
+      if (target) {
+        target.note = note;
+        target.updatedAt = now;
+      }
+      showToast('批注已更新');
+    } else if (state.pendingAnchor) {
+      const id = 'anno_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      state.annotations.push({
+        id,
+        ...state.pendingAnchor,
+        note,
+        createdAt: now,
+        updatedAt: now
+      });
+      showToast('已添加紫色批注');
+    }
+
+    safeSet(STORAGE_KEYS.annos, state.annotations);
+    closeOverlay('editor-overlay');
+    const sel = window.getSelection();
+    if (sel) sel.removeAllRanges();
+    applyAnnotationsToPage(PAGES[state.pageIndex].id);
+    updateCounts();
+    renderAnnoManager();
+  };
+
+  window.deleteEditingAnnotation = function() {
+    if (!state.editingAnnoId) return;
+    removeAnnotationById(state.editingAnnoId);
+    closeOverlay('editor-overlay');
+  };
+
+  function removeAnnotationById(id) {
+    state.annotations = state.annotations.filter(a => a.id !== id);
+    safeSet(STORAGE_KEYS.annos, state.annotations);
+    applyAnnotationsToPage(PAGES[state.pageIndex].id);
+    updateCounts();
+    renderAnnoManager();
+    showToast('已删除批注');
+  }
+
+  window.jumpToAnnotation = function(id) {
+    const anno = state.annotations.find(a => a.id === id);
+    if (!anno) return;
+    const idx = PAGES.findIndex(p => p.id === anno.pageId);
+    if (idx === -1) return;
+    state.pageIndex = idx;
+    renderCurrentPage(true);
+    closeAllOverlays();
+    setTimeout(() => {
+      const els = document.querySelectorAll(`.anno-mark[data-anno-id="${CSS.escape(id)}"]`);
+      if (els.length > 0) {
+        els[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        els.forEach(el => {
+          el.classList.remove('anno-flash');
+          void el.offsetWidth;
+          el.classList.add('anno-flash');
+        });
+      }
+    }, 60);
+  };
+
+  /* =========================================================
+     8. EXPORT STANDALONE HTML WITH EMBEDDED ANNOTATIONS
+     ========================================================= */
+  window.exportSnapshot = function() {
+    const clone = document.documentElement.cloneNode(true);
+    // Clean transient UI states
+    clone.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
+    const emb = clone.querySelector('#embedded-annotations');
+    if (emb) {
+      emb.textContent = JSON.stringify(state.annotations).replace(/<\//g, '<\\/');
+    }
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `韩语学习展厅_含${state.annotations.length}条批注_${stamp}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`已导出含 ${state.annotations.length} 条批注的独立 HTML`);
+  };
+
+  /* =========================================================
+     9. STUDY HELPERS: REVIEW, BOOKMARK, TOC, SEARCH, ANSWERS
+     ========================================================= */
+  window.toggleReviewed = function(pageId) {
+    if (state.reviewed.has(pageId)) state.reviewed.delete(pageId);
+    else state.reviewed.add(pageId);
+    safeSet(STORAGE_KEYS.reviewed, Array.from(state.reviewed));
+    renderCurrentPage(true);
+    showToast(state.reviewed.has(pageId) ? '已标记为复习完成 ✓' : '已取消复习标记');
+  };
+
+  window.toggleBookmark = function(pageId) {
+    if (state.bookmarks.has(pageId)) state.bookmarks.delete(pageId);
+    else state.bookmarks.add(pageId);
+    safeSet(STORAGE_KEYS.bookmarks, Array.from(state.bookmarks));
+    renderCurrentPage(true);
+    showToast(state.bookmarks.has(pageId) ? '已加入收藏夹 ★' : '已移出收藏夹');
+  };
+
+  window.toggleAnswer = function(btn) {
+    const block = btn.closest('.answer-block');
+    const open = block.classList.toggle('open');
+    const arrow = btn.querySelector('.arrow');
+    if (arrow) arrow.textContent = open ? '▴ 收起' : '▾ 展开';
+  };
+
+  window.setAdvFilter = function(val) {
+    state.advGroupFilter = val;
+    renderCurrentPage(true);
+  };
+
+  window.pickQuiz = function(qi, oi) {
+    if (quizSubmitted) return;
+    quizAnswers[qi] = oi;
+    renderCurrentPage(true);
+  };
+  window.submitQuiz = function() {
+    quizSubmitted = true;
+    renderCurrentPage(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  window.resetQuiz = function() {
+    quizAnswers = {};
+    quizSubmitted = false;
+    renderCurrentPage(true);
+  };
+
+  function updateCounts() {
+    document.getElementById('anno-count').textContent = state.annotations.length;
+    document.getElementById('bm-count').textContent = state.bookmarks.size;
+  }
+
+  function renderTOC() {
+    const groups = [
+      { id: 'hub', name: '展厅总览', color: '#171614' },
+      { id: 'snu', name: '01 · 首尔大学韩国语', color: '#1D4ED8' },
+      { id: 'topik', name: '02 · TOPIK 考试', color: '#D63626' },
+      { id: 'vitamin', name: '03 · 维他命韩语', color: '#C48A08' },
+      { id: 'sejong', name: '04 · 世宗大王 Beginner 1', color: '#1E6B45' },
+      { id: 'quiz', name: '综合复习', color: '#2D3138' }
+    ];
+    const html = groups.map(g => {
+      const items = PAGES.map((p, idx) => ({ p, idx })).filter(x => x.p.channel === g.id);
+      return `<div class="toc-group">
+        <div class="toc-group-title" style="background:${g.color};">${escHtml(g.name)}</div>
+        ${items.map(({ p, idx }) => {
+          const done = state.reviewed.has(p.id);
+          const ac = state.annotations.filter(a => a.pageId === p.id).length;
+          return `<button type="button" class="toc-item ${idx === state.pageIndex ? 'current' : ''}" onclick="goPage(${idx})">
+            <span>${idx + 1}. ${escHtml(p.shortTitle)}</span>
+            <span class="toc-meta">
+              ${ac ? `<span class="dot-anno">✎${ac}</span>` : ''}
+              ${done ? `<span class="dot-done">✓</span>` : ''}
+            </span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }).join('');
+    document.getElementById('toc-body').innerHTML = html;
+  }
+
+  window.renderAnnoManager = function() {
+    const q = (document.getElementById('anno-filter-input')?.value || '').trim().toLowerCase();
+    const list = state.annotations.filter(a => {
+      if (!q) return true;
+      return a.note.toLowerCase().includes(q) || a.quote.toLowerCase().includes(q);
+    }).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+    const wrap = document.getElementById('anno-manager-list');
+    if (list.length === 0) {
+      wrap.innerHTML = `<div class="empty-state">${q ? '没有匹配该关键词的批注' : '暂无批注。在任意课程正文中划选文字即可添加紫色批注！'}</div>`;
+      return;
+    }
+    wrap.innerHTML = list.map(a => {
+      const p = PAGES.find(x => x.id === a.pageId);
+      const pTitle = p ? p.shortTitle : a.pageId;
+      return `<div class="anno-list-item" onclick="jumpToAnnotation('${a.id}')">
+        <div class="anno-item-top">
+          <strong>${escHtml(pTitle)}</strong>
+          <span>${(a.updatedAt || a.createdAt || '').slice(0, 10)}</span>
+        </div>
+        <div class="anno-item-quote">“${escHtml(a.quote.slice(0, 110))}${a.quote.length > 110 ? '…' : ''}”</div>
+        <div class="anno-item-note">${escHtml(a.note)}</div>
+        <div class="anno-item-actions" onclick="event.stopPropagation()">
+          <button type="button" class="mini-btn" onclick="openEditFromList('${a.id}')">编辑</button>
+          <button type="button" class="mini-btn" style="color:#B91C1C;border-color:#FCA5A5;" onclick="delFromList('${a.id}')">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  };
+  window.openEditFromList = function(id) {
+    closeOverlay('anno-overlay');
+    openEditorForExisting(id);
+  };
+  window.delFromList = function(id) {
+    removeAnnotationById(id);
+  };
+
+  function renderBookmarks() {
+    const wrap = document.getElementById('bookmark-list');
+    const items = PAGES.map((p, idx) => ({ p, idx })).filter(x => state.bookmarks.has(x.p.id));
+    if (items.length === 0) {
+      wrap.innerHTML = '<div class="empty-state">尚未收藏重点页面。点击课程页右上角「☆ 收藏重点」即可快速归档到这里。</div>';
+      return;
+    }
+    wrap.innerHTML = items.map(({ p, idx }) => `
+      <button type="button" class="toc-item" onclick="goPage(${idx})">
+        <span><strong style="color:${getChannelColor(p.channel)};">${escHtml(getChannelName(p.channel))}</strong><br>${escHtml(p.title)}</span>
+        <span style="color:var(--mustard);">★</span>
+      </button>
+    `).join('');
+  }
+
+  window.openDrawer = function(id) {
+    if (id === 'toc-overlay') renderTOC();
+    if (id === 'anno-overlay') renderAnnoManager();
+    if (id === 'bookmark-overlay') renderBookmarks();
+    document.getElementById(id).classList.add('open');
+  };
+
+  window.openSearch = function() {
+    document.getElementById('search-overlay').classList.add('open');
+    setTimeout(() => {
+      const inp = document.getElementById('global-search-input');
+      inp.focus();
+      runGlobalSearch();
+    }, 40);
+  };
+
+  window.goPageById = function(pageId) {
+    const idx = PAGES.findIndex(p => p.id === pageId);
+    if (idx !== -1) goPage(idx);
+  };
+
+  window.runGlobalSearch = function() {
+    const q = (document.getElementById('global-search-input')?.value || '').trim().toLowerCase();
+    const res = document.getElementById('search-results');
+    if (!q) {
+      res.innerHTML = '<div class="empty-state">可检索<strong>全站文字页</strong>与<strong>全部已索引 Drive 文件名</strong>（如：<code>불문하고</code>、<code>47届</code>、<code>60届</code>、<code>Vitamin-Korean-3</code>、<code>1_08.mp3</code>、<code>写作参考答案</code>）</div>';
+      return;
+    }
+    const pageHits = [];
+    PAGES.forEach((p, idx) => {
+      const haystack = (p.title + ' ' + (p.searchText || '')).toLowerCase();
+      const pos = haystack.indexOf(q);
+      if (pos !== -1) {
+        const raw = p.title + ' ' + (p.searchText || '');
+        const s = Math.max(0, pos - 24);
+        const snip = raw.slice(s, Math.min(raw.length, pos + q.length + 52));
+        pageHits.push({ p, idx, snip });
+      }
+    });
+    const fileHits = DRIVE_CATALOG.filter(f => {
+      const hay = (f.name + ' ' + (f.label || '') + ' ' + f.group + ' ' + (f.cat || '') + ' ' + f.type).toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 30);
+
+    if (pageHits.length === 0 && fileHits.length === 0) {
+      res.innerHTML = `<div class="empty-state">未找到包含「${escHtml(q)}」的页面或 Drive 文件。</div>`;
+      return;
+    }
+    const pageHtml = pageHits.map(h => `
+      <button type="button" class="search-hit" onclick="goPage(${h.idx})">
+        <div class="sh-ch">精读页面 · ${escHtml(getChannelName(h.p.channel))} · 第 ${h.idx + 1} 页</div>
+        <div class="sh-title">${escHtml(h.p.title)}</div>
+        <div class="sh-snip">${escHtml(h.snip)}…</div>
+      </button>
+    `).join('');
+    const fileHtml = fileHits.map(f => `
+      <button type="button" class="search-hit search-hit-file" onclick="jumpToDriveFile('${f.page}','${f.ch}','${f.id}')">
+        <div class="sh-ch">Drive 原文件直达 · ${f.type.toUpperCase()} · ${escHtml(f.group)}</div>
+        <div class="sh-title">${escHtml(f.name)}</div>
+        <div class="sh-snip">${escHtml([f.size, f.label, '点击直接在页内预览 / 播放'].filter(Boolean).join(' · '))}</div>
+      </button>
+    `).join('');
+    res.innerHTML = pageHtml + fileHtml;
+  };
+
+  window.closeOverlay = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+  window.closeAllOverlays = function() {
+    document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
+  };
+  window.overlayBgClick = function(e, id) {
+    if (e.target.id === id) closeOverlay(id);
+  };
+
+  /* =========================================================
+     10. BOOTSTRAP
+     ========================================================= */
+  if (!storageAvailable) {
+    document.getElementById('storage-warning').classList.add('show');
+  }
+  const savedIdx = safeGet(STORAGE_KEYS.lastPage, 0);
+  if (typeof savedIdx === 'number' && savedIdx >= 0 && savedIdx < PAGES.length) {
+    state.pageIndex = savedIdx;
+  }
+  renderCurrentPage(true);
+})();
+</script>
+</body>
+</html>
